@@ -17,6 +17,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<script>
+// LeadMessage masque pour l'instant. Pour le reafficher : mettre false puis relancer node build/build-pages.js
+window.LP_LM_OFF = true;
+if (window.LP_LM_OFF) document.documentElement.classList.add('lm-off');
+</script>
 <style>
 :root {
   --blue: #1B2D6B;
@@ -3699,6 +3704,12 @@ nav { background: rgba(27,36,85,.9) !important; }
 .lp-tool-fb{width:36px;height:36px;border-radius:9px;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-weight:700;flex:none}
 .lp-tool.on,.lp-tool:hover{transform:translateY(-4px) scale(1.03);border-color:var(--sun);background:var(--bg3);box-shadow:0 10px 28px rgba(0,0,0,.28)}
 @media(max-width:900px){.lp-tools{grid-template-columns:repeat(2,1fr)}}
+
+/* LeadMessage masque (window.LP_LM_OFF) */
+html.lm-off .nav-xlink, html.lm-off #lp-messages, html.lm-off a[href="messages/"],
+html.lm-off #sb-switch, html.lm-off #sb-discover, html.lm-off #sb-unlock, html.lm-off #lm-reset-card,
+html.lm-off #gen-format, html.lm-off #gen-msg-info, html.lm-off #cm-brief,
+html.lm-off label:has(> #cm-b-controle) { display: none !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style id="signal-theme">
 /* Thème Signal : clair par défaut, sombre au choix */
@@ -8382,8 +8393,9 @@ async function handleRegister(btn) {
 (function () {   // ?p=message : arrivée depuis la page LeadMessage
   try { if (/[?&]p=message\b/.test(location.search)) sessionStorage.setItem('lp_entry', 'leadmessage'); } catch (e) {}
 })();
-function lpEntryProduct() { try { return sessionStorage.getItem('lp_entry') === 'leadmessage' ? 'leadmessage' : 'leadpage'; } catch (e) { return 'leadpage'; } }
+function lpEntryProduct() { if (window.LP_LM_OFF) return 'leadpage'; try { return sessionStorage.getItem('lp_entry') === 'leadmessage' ? 'leadmessage' : 'leadpage'; } catch (e) { return 'leadpage'; } }
 function lpProduct() {
+  if (window.LP_LM_OFF) return 'leadpage';
   try { if (authToken && currentUser) return localStorage.getItem('lp_product') || 'leadpage'; } catch (e) {}
   return lpEntryProduct();
 }
@@ -8529,7 +8541,7 @@ async function lpMountOnboard() {
     return;
   }
   // LeadPage seul : invitation à essayer LeadMessage
-  if (window.__lpBoth || dismissed.lp || !currentUser) { box.innerHTML = ''; return; }
+  if (window.LP_LM_OFF || window.__lpBoth || dismissed.lp || !currentUser) { box.innerHTML = ''; return; }
   box.innerHTML = '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;padding:14px 18px;margin-bottom:18px;background:var(--bg2)">'
     + '<img src="logo-lm.svg" alt="" style="width:38px;height:38px">'
     + '<div style="flex:1;min-width:220px"><b>Nouveau : LeadMessage</b><div style="font-size:13px;color:var(--text3)">Un mail, une invitation et des messages LinkedIn écrits pour chaque prospect, depuis le même CSV. Produit séparé, 5 contacts offerts.</div></div>'
@@ -8860,8 +8872,13 @@ async function loadDashboardData() {
     ]);
 
     try {
-      const sp = user.product || 'leadpage'; window.__lpBoth = sp === 'both';
-      if (sp === 'both') { let cur = ''; try { cur = localStorage.getItem('lp_product'); } catch (e) {} lpSetProduct(cur === 'leadmessage' ? 'leadmessage' : 'leadpage'); }
+      const sp = user.product || 'leadpage'; window.__lpBoth = !window.LP_LM_OFF && sp === 'both';
+      if (window.LP_LM_OFF) {
+        // compte ouvert cote LeadMessage : on active LeadPage pour qu'il reste utilisable
+        if (sp === 'leadmessage') await apiCall('POST', '/api/auth/unlock-product', {}, true);
+        lpSetProduct('leadpage');
+      }
+      else if (sp === 'both') { let cur = ''; try { cur = localStorage.getItem('lp_product'); } catch (e) {} lpSetProduct(cur === 'leadmessage' ? 'leadmessage' : 'leadpage'); }
       else lpSetProduct(sp);
     } catch (e) {}
     user = lpWalletUser(user);
@@ -10187,6 +10204,7 @@ function showLowCreditsWarning() {
 
 window.__lpFmt = window.__lpFmt || 'pdf';
 function setGenFormat(f) {
+  if (window.LP_LM_OFF) f = 'pdf';
   if (f === 'msg') window.__lpUserPickedMsg = true;
   window.__lpFmt = f === 'msg' ? 'msg' : 'pdf';
   const msg = window.__lpFmt === 'msg';

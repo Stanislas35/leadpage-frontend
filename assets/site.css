@@ -3681,6 +3681,12 @@ nav { background: rgba(27,36,85,.9) !important; }
 .lp-tool.on,.lp-tool:hover{transform:translateY(-4px) scale(1.03);border-color:var(--sun);background:var(--bg3);box-shadow:0 10px 28px rgba(0,0,0,.28)}
 @media(max-width:900px){.lp-tools{grid-template-columns:repeat(2,1fr)}}
 
+/* LeadMessage masque (window.LP_LM_OFF) */
+html.lm-off .nav-xlink, html.lm-off #lp-messages, html.lm-off a[href="messages/"],
+html.lm-off #sb-switch, html.lm-off #sb-discover, html.lm-off #sb-unlock, html.lm-off #lm-reset-card,
+html.lm-off #gen-format, html.lm-off #gen-msg-info, html.lm-off #cm-brief,
+html.lm-off label:has(> #cm-b-controle) { display: none !important; }
+
 
 /* Thème Signal : clair par défaut, sombre au choix */
 html[data-theme="light"]{--bg:#FFFFFF;--bg2:#F6F7F9;--bg3:#EEF0F4;--bg4:#E3E6EB;--border:#E3E6EB;--border-active:#2B50FF;--text:#0A0B0D;--text2:#4A5160;--text3:#6A7280;--card:#FFFFFF;--card-hover:#F6F7F9;--shadow:0 1px 2px rgba(10,11,13,.06),0 12px 30px rgba(10,11,13,.08);--accent:#2B50FF;--indigo:#2B50FF;--sun:#2B50FF;--coral:#FF6B4A;--mint:#12A150;--sky:#2B8CFF;--ink:#FFFFFF;--mk1:#2B50FF;--mk2:#CFE0FF;--mk3:#7CF2D4;--ok:#12A150;
