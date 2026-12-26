@@ -5664,13 +5664,9 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
                 <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;background:rgba(27,45,107,0.4);color:#8899FF;border:1px solid rgba(100,120,255,0.2)">Toujours</span>
               </div>
             </div>
-          </div>
-
-        </div>
-
 
             <!-- STYLE D'ÉCRITURE + EMOJIS -->
-            <div id="cm-style-emoji-section" style="margin-top:24px;padding:20px;border-top:1px solid var(--border)">
+            <div id="cm-style-emoji-section" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
               <div style="font-size:13px;font-weight:700;margin-bottom:16px">
                 Personnalité du texte
                 <span style="color:var(--text3);font-weight:400;font-size:11px;margin-left:6px">Comment l'IA rédige les PDFs pour cette charte</span>
@@ -5723,10 +5719,15 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
 
               <!-- Aperçu style -->
               <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px">
-                <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Aperçu accroche générée</div>
-                <div id="cm-style-preview-text" style="font-size:12px;color:var(--text2);line-height:1.7;transition:all 0.3s">Votre taux de réponse plafonne à 2%. En 30 jours, nos clients doublent leur volume de RDV qualifiés. Voici comment.</div>
+                <div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Exemple de ton (chaque PDF est ensuite rédigé pour son prospect)</div>
+                <div id="cm-style-preview-text" style="font-size:12px;color:var(--text2);line-height:1.7;transition:all 0.3s">Vos équipes grandissent, vos priorités changent. Voici ce que nous ferions en premier pour vous.</div>
               </div>
             </div>
+
+          </div>
+
+        </div>
+
 
         <!-- Footer modal -->
         <div style="padding:16px 28px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
@@ -6109,19 +6110,12 @@ function initScreenDemo() {
 // CHARTE — STYLE D'ÉCRITURE + EMOJIS
 // ════════════════════════════════════════
 
+// Exemples de ton seulement : jamais de chiffres ni de résultats, l'outil n'en invente pas
 const STYLE_PREVIEWS = {
-  'direct_aucun':           'Votre taux de réponse plafonne à 2%. En 30 jours, nos clients doublent leur volume de RDV qualifiés. Voici comment.',
-  'direct_subtil':          'Votre taux de réponse plafonne à 2%. En 30 jours, nos clients doublent leur volume de RDV. Voici comment.',
-  'direct_expressif':       'Taux de réponse à 2% ? Nos clients x2 leurs RDV en 30 jours. Voici exactement comment.',
-  'professionnel_aucun':    "Nous accompagnons des entreprises comme la vôtre dans l'accélération de leur prospection. Nos clients observent en moyenne +85% de RDV qualifiés dès le premier mois.",
-  'professionnel_subtil':   "Nous accompagnons des entreprises comme la vôtre. Nos clients observent +85% de RDV qualifiés dès le premier mois.",
-  'professionnel_expressif': "Nous accompagnons des entreprises comme la vôtre. +85% de RDV qualifiés dès le premier mois. Échangeons.",
-  'amical_aucun':           "On sait que ta boite performe déjà bien. Mais imagine doubler tes RDV sans doubler ton équipe. C'est exactement ce qu'on fait.",
-  'amical_subtil':          "On sait que ta boite performe déjà bien Mais imagine doubler tes RDV sans doubler ton équipe. C'est exactement ce qu'on fait !",
-  'amical_expressif':       "Ta boite performe déjà bien ! Mais imagine x2 tes RDV sans doubler ton équipe. C'est exactement ce qu'on fait.",
-  'premium_aucun':          "Votre positionnement mérite une prospection à la hauteur de vos ambitions. Nous sélectionnons les décideurs les plus pertinents pour des échanges à forte valeur.",
-  'premium_subtil':         "✦ Votre positionnement mérite une prospection à la hauteur de vos ambitions. Décideurs ciblés, échanges à forte valeur.",
-  'premium_expressif':      "✦ Votre positionnement mérite l'excellence. ✦ Décideurs ciblés. ✦ Points de contact soignés. ✦ Résultats mesurables.",
+  direct:        'Vos équipes grandissent, vos priorités changent. Voici ce que nous ferions en premier pour vous.',
+  professionnel: 'Votre organisation évolue, et vos priorités avec elle. Voici la démarche que nous vous proposons pour y répondre.',
+  amical:        'Ton équipe grandit et tes priorités bougent. Voilà par quoi on commencerait avec toi.',
+  premium:       "Chaque organisation a ses exigences propres. Nous avons pensé cette proposition à la mesure des vôtres.",
 };
 
 let cmCurrentStyle = 'direct';
@@ -6150,7 +6144,7 @@ function cmSelectEmoji(el) {
 }
 
 function cmUpdatePreview() {
-  const key = cmCurrentStyle + '_' + cmCurrentEmoji;
+  const key = cmCurrentStyle;
   const preview = document.getElementById('cm-style-preview-text');
   if (preview && STYLE_PREVIEWS[key]) {
     preview.style.opacity = '0';
