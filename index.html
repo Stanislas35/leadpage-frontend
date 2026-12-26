@@ -5538,6 +5538,7 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
               <!-- Couleurs -->
               <div>
                 <label class="form-label" style="margin-bottom:8px;display:block">Couleurs <span id="cm-color-status" style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— en attente du logo</span></label>
+                <button type="button" class="btn btn-ghost" style="font-size:11px;padding:4px 10px;margin-bottom:8px" onclick="cmLogoBase64 ? cmExtractColors(cmLogoBase64) : showToast('Ajoutez d\'abord un logo')">Reprendre les couleurs du logo</button>
                 <div style="display:flex;flex-direction:column;gap:10px">
                   <div>
                     <div style="font-size:11px;color:var(--text2);margin-bottom:5px">Principale</div>
@@ -9335,7 +9336,10 @@ function cmAiApply() {
     document.getElementById('cm-logo-preview').innerHTML = '<img alt="Logo" src="' + cmLogoBase64 + '" style="max-height:70px;max-width:130px;object-fit:contain;border-radius:4px"><div style="font-size:10px;color:var(--text2);margin-top:6px">Cliquez pour changer</div>';
     document.getElementById('cm-logo-drop').style.borderStyle = 'solid';
   }
-  if (ck.colors) cmApplyColors(res.colors.primary, res.colors.accent || cmColor2);
+  if (ck.colors) {
+    cmApplyColors(res.colors.primary, res.colors.accent || cmColor2);
+    if (cmLogoBase64) cmExtractColors(cmLogoBase64);   // le logo retenu fait foi
+  }
   if (ck.sector) {
     cmSecteur = p.sector;
     document.querySelectorAll('.cm-secteur-btn').forEach(b => {
@@ -9603,33 +9607,48 @@ function cmTryFetchColors(url) {
   }, 800);
 }
 
+// Couleurs tirées du logo, toujours lisibles : principale foncée (fonds à texte blanc), accent lisible sur blanc.
+function cmHex(c) { return '#' + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+function cmContrast(c) {
+  const l = c.map(v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
+  return 1.05 / (0.2126*l[0] + 0.7152*l[1] + 0.0722*l[2] + 0.05);
+}
+function cmReadable(c, ratio) { while (cmContrast(c) < ratio && Math.max(...c) > 8) c = c.map(x => x*0.93); return c; }
+
 function cmExtractColors(src) {
   const img = new Image();
   img.crossOrigin = 'anonymous';
+  const status = document.getElementById('cm-color-status');
   img.onload = () => {
     const canvas = document.createElement('canvas');
-    canvas.width = 80; canvas.height = 80;
+    canvas.width = 120; canvas.height = 120;
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, 80, 80);
-    const data = ctx.getImageData(0, 0, 80, 80).data;
+    ctx.drawImage(img, 0, 0, 120, 120);
+    const data = ctx.getImageData(0, 0, 120, 120).data;
     const map = {};
     for (let i = 0; i < data.length; i += 4) {
       const [r,g,b,a] = [data[i],data[i+1],data[i+2],data[i+3]];
-      if (a < 50) continue;
-      const br = (r+g+b)/3;
-      if (br > 240 || br < 15) continue;
-      const key = (Math.round(r/32)*32)+','+(Math.round(g/32)*32)+','+(Math.round(b/32)*32);
-      map[key] = (map[key]||0)+1;
+      const mx = Math.max(r,g,b), d = mx - Math.min(r,g,b);
+      if (a <= 200 || mx < 51 || d < mx*0.25) continue;   // ignore transparent, blanc, gris et noir
+      let h = mx === r ? ((g-b)/d + 6) % 6 : mx === g ? (b-r)/d + 2 : (r-g)/d + 4;
+      const k = Math.floor(h * 4) % 24;
+      const t = map[k] || (map[k] = { k: k, n: 0, r: 0, g: 0, b: 0 });
+      t.n++; t.r += r; t.g += g; t.b += b;
     }
-    const sorted = Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,6)
-      .map(([k])=>{ const [r,g,b]=k.split(',').map(Number); return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join(''); });
-    if (!sorted.length) { document.getElementById('cm-color-status').textContent = '— ajustez manuellement'; return; }
-    document.getElementById('cm-color-status').innerHTML = ' · <span style="color:#22C55E">✓ ' + sorted.length + ' couleurs</span>';
-    cmApplyColors(sorted[0], sorted[1] || sorted[0]);
+    const ranked = Object.values(map).sort((a,b) => b.n - a.n);
+    if (!ranked.length || ranked[0].n < 20) { status.textContent = '— logo sans couleur, ajustez manuellement'; return; }
+    const avg = t => [t.r/t.n, t.g/t.n, t.b/t.n];
+    const top = ranked[0];
+    const second = ranked.slice(1).find(t => Math.min(Math.abs(t.k-top.k), 24-Math.abs(t.k-top.k)) >= 3 && t.n >= top.n*0.12);
+    const primary = cmReadable(avg(top), 7);
+    let accent = cmReadable(avg(second || top), 3);
+    if (primary.reduce((s,x,i) => s + (x-accent[i])**2, 0) < 3600) accent = cmReadable(primary.map(x => x + (255-x)*0.35), 3);
+    status.innerHTML = ' · <span style="color:#22C55E">✓ tirées du logo</span>';
+    cmApplyColors(cmHex(primary), cmHex(accent));
     const dotsEl = document.getElementById('cm-palette-dots');
     if (dotsEl) {
       dotsEl.innerHTML = '';
-      sorted.forEach(hex => {
+      ranked.slice(0,6).map(t => cmHex(avg(t))).forEach(hex => {
         const d = document.createElement('div');
         d.style.cssText = 'width:24px;height:24px;border-radius:50%;background:'+hex+';border:2px solid rgba(255,255,255,0.1);cursor:pointer;transition:transform 0.15s;flex-shrink:0';
         d.title = hex;
