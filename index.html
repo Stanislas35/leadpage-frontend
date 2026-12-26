@@ -3706,6 +3706,7 @@ nav { background: rgba(27,36,85,.9) !important; }
 @media(max-width:900px){.lp-tools{grid-template-columns:repeat(2,1fr)}}
 
 /* LeadMessage masque (window.LP_LM_OFF) */
+html.lm-off .nav-links.open a.nav-xlink,
 html.lm-off .nav-xlink, html.lm-off #lp-messages, html.lm-off a[href="messages/"],
 html.lm-off #sb-switch, html.lm-off #sb-discover, html.lm-off #sb-unlock, html.lm-off #lm-reset-card,
 html.lm-off #gen-format, html.lm-off #gen-msg-info, html.lm-off #cm-b-exg,
@@ -4060,6 +4061,51 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
 #theme-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:17px}
 
 .mk code{background:transparent!important;color:#1D3BDB!important;padding:0!important}
+
+/* ── Téléphone ── */
+@media(max-width:420px){.nav-more{display:none}}
+@media(max-width:760px){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important} /* évite le zoom automatique sur iPhone */
+  .sidebar{padding-top:16px!important}
+  .sidebar-item{font-size:11px!important;min-width:64px}
+  .dash-main{padding-bottom:84px!important}
+  .lpa-fab span{display:none}
+  #cm-secteurs{grid-template-columns:repeat(2,1fr)!important}
+  .cm-move button{min-width:34px;min-height:30px}
+  #camp-detail td:first-child,#camp-detail th:first-child{position:sticky;left:0;background:var(--bg2);z-index:1}
+  #camp-detail th:first-child{z-index:2}
+  .lpa-form input{min-width:0}
+  body:has(#charteModal[style*="flex"]) .lpa-fab,body:has(.lpa-panel[style*="flex"]) .lpa-fab{display:none!important}
+  .lpa-fab{width:50px;height:50px;padding:0!important;justify-content:center}
+  .btn.lpx-sm,#chartes-grid .btn,.pgbtn{min-height:36px}
+  #section-profile>div:first-child,#section-chartes>div:first-child{flex-wrap:wrap;gap:12px}
+  #section-profile [style*="1fr 1fr"],#section-parametres [style*="1fr 1fr"],#section-abonnement [style*="repeat(3,1fr)"]{grid-template-columns:1fr!important}
+  #section-profile [style*="padding:20px 28px"],#section-profile [style*="padding:28px"],#section-parametres [style*="padding:28px"],#section-abonnement [style*="padding:28px"]{padding:18px!important}
+  .lpx-tpl-row{flex-wrap:wrap}
+  .lpx-tpl-row input{flex:1 1 100%;min-width:0}
+  .lpx-listhead{flex-wrap:wrap}
+  .lpx-listhead label{white-space:nowrap}
+  .mk .kp{gap:6px}
+  .mk .kp>div{padding:8px}
+  .mk .kp b{font-size:17px;white-space:nowrap}
+  .mk .r b{white-space:nowrap}
+}
+@media(max-width:640px){
+  .lpg-table,.lpg-table tbody{display:block}
+  .lpg-table thead{display:none}
+  .lpg-table tr.row{display:flex;flex-wrap:wrap;align-items:center;padding:8px 6px;border-top:1px solid var(--border)}
+  .lpg-table tr.row td{display:block;border:0;padding:4px 6px}
+  .lpg-table tr.row td.hide-s{display:none}
+  .lpg-table tr.row td:nth-child(2){flex:1 1 calc(100% - 48px);min-width:0}
+  .lpg-table tr.row td:nth-child(4){margin-left:42px}
+  .lpg-table tr.row td:nth-child(4)::after{content:" PDF"}
+  body.lm-app .lpg-table tr.row td:nth-child(4)::after{content:" contacts"}
+  body:not(.lm-app) .lpg-table tr.row td:nth-child(5)::before{content:"Consultés : ";color:var(--text3)}
+  .lpg-table tr.row td.act{flex:1 0 100%;text-align:left;padding-left:48px}
+  .lpx-name{max-width:none!important;white-space:normal!important;overflow-wrap:anywhere}
+  table.pgcmp{font-size:12px}
+  table.pgcmp th,table.pgcmp td{padding:8px 5px!important;letter-spacing:0!important;overflow-wrap:anywhere}
+}
 </style>
 <link rel="stylesheet" href="assets/fx.css"><link rel="stylesheet" href="assets/demo.css">
 </head>
@@ -10549,7 +10595,7 @@ addEventListener('hashchange',function(){if(location.hash.startsWith('#/'))lpRou
 function chip(b){var d=document.createElement('div');d.className='it';var t=document.createElement('span');t.className='t';var im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.src='https://www.google.com/s2/favicons?domain='+b[1]+'&sz=128';im.onerror=function(){var i=document.createElement('i');i.textContent=b[0][0];im.replaceWith(i)};t.appendChild(im);d.appendChild(t);d.appendChild(document.createTextNode(b[0]));return d}
 function init(){var h=document.querySelector('.lp-hero');if(h&&!document.querySelector('.lp-tools-strip')){var w=document.createElement('div');w.className='lp-tools-strip';w.innerHTML='<small>Compatible avec les exports de vos outils de sourcing</small><div class="vp"><div class="tr"></div></div>';var tr=w.querySelector('.tr');T.concat(T).forEach(function(b){tr.appendChild(chip(b))});h.appendChild(w)}
 var nr=document.querySelector('nav .nav-right');if(nr&&!document.querySelector('.nav-links')){var l=document.createElement('div');l.className='nav-links';l.innerHTML='<a href="#" onclick="document.getElementById(\'lp-how\').scrollIntoView({behavior:\'smooth\'});return false">Fonctionnement</a><a href="#" onclick="document.getElementById(\'lp-measure\').scrollIntoView({behavior:\'smooth\'});return false">Mesure</a><a href="#" onclick="document.getElementById(\'lp-pricing\').scrollIntoView({behavior:\'smooth\'});return false">Tarifs</a><a href="#" onclick="document.getElementById(\'lp-faq\').scrollIntoView({behavior:\'smooth\'});return false">FAQ</a>';nr.parentNode.insertBefore(l,nr)}
-var s=document.getElementById('nav-signup');if(s)s.textContent='Essayer gratuitement'}
+var s=document.getElementById('nav-signup');if(s)s.innerHTML='Essayer<span class="nav-more">&nbsp;gratuitement</span>'}
 if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init)})();
 </script><script>
 (function(){

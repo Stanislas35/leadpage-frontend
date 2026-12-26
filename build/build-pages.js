@@ -74,7 +74,7 @@ ${ld}
   <div class="nav-right">
     <button id="theme-btn" aria-label="Changer de thème" title="Changer de thème">☾</button>
     <a class="btn btn-ghost" id="nav-login" href="${B}#connexion" style="text-decoration:none">Connexion</a>
-    <a class="btn btn-primary" id="nav-signup" href="${B}#connexion" style="text-decoration:none">Essayer gratuitement</a>
+    <a class="btn btn-primary" id="nav-signup" href="${B}#connexion" style="text-decoration:none">Essayer<span class="nav-more">&nbsp;gratuitement</span></a>
   </div>
 </nav>
 <div id="pages" class="screen active"><div id="pg-body">${body}</div></div>
