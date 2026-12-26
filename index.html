@@ -6541,12 +6541,12 @@ let currentMapping  = {};  // { leadsField: csvColumn }
 const LP_FIELDS = [
   // ── OBLIGATOIRES ──
   { key: 'Prénom',                    label: 'Prénom',                    required: true,  group: 'required',  aliases: ['prénom','prenom','firstname','first_name','given_name','forename','nombre'] },
-  { key: 'Entreprise',                label: 'Entreprise',                required: true,  group: 'required',  aliases: ['entreprise','company','company_name','companyname','organisation','organization','société','societe','nom_entreprise','nom entreprise',"nom d'entreprise",'account'] },
+  { key: 'Entreprise',                label: 'Entreprise',                required: true,  group: 'required',  aliases: ['entreprise','company','company_name','companyname','organisation','organization','société','societe','nom_entreprise','nom entreprise',"nom d'entreprise",'account','account name','organisation - nom'] },
   // ── IMPORTANTS ──
-  { key: 'Nom',                       label: 'Nom',                       required: false, group: 'important', aliases: ['nom','lastname','last_name','surname','family_name','apellido'] },
-  { key: 'Titre',                     label: 'Titre / Poste',             required: false, group: 'important', aliases: ['titre','poste','title','job_title','jobtitle','fonction','position','role','métier','metier','intitule','poste actuel'] },
+  { key: 'Nom',                       label: 'Nom',                       required: false, group: 'important', aliases: ['nom','lastname','last_name','surname','family_name','apellido','personne - nom'] },
+  { key: 'Titre',                     label: 'Titre / Poste',             required: false, group: 'important', aliases: ['titre','poste','title','job_title','jobtitle','fonction','position','role','métier','metier','intitule','poste actuel','current job','job','intitulé de poste','personne - titre','personne - titre de poste'] },
   { key: "Secteurs d'activité",       label: "Secteur d'activité",        required: false, group: 'important', aliases: ["secteurs d'activité","secteurs d'activite","secteurs d\'activite",'secteur','secteurs','industry','sector','industrie','domaine','vertical','linkedin industry','linkedin_industry','linkedin specialities','linkedin_specialities','specialities','specialties'] },
-  { key: "Taille de l'entreprise",    label: "Taille entreprise",         required: false, group: 'important', aliases: ["taille de l'entreprise","taille de l entreprise","taille de l\'entreprise",'taille','effectif','employees','headcount','company_size','companysize','nb_employes','employés','nb salaries','linkedin employees','linkedin_employees','linkedin company employee count','linkedin_company_employee_count','employee count','nb employees'] },
+  { key: "Taille de l'entreprise",    label: "Taille entreprise",         required: false, group: 'important', aliases: ["taille de l'entreprise","taille de l entreprise","taille de l\'entreprise",'taille','effectif','employees','headcount','company_size','companysize','nb_employes','employés','nb salaries','linkedin employees','linkedin_employees','linkedin company employee count','linkedin_company_employee_count','employee count','nb employees',"nombre d'employés"] },
   { key: 'Lieu',                      label: 'Lieu / Ville',              required: false, group: 'important', aliases: ['lieu','ville','city','location','region','pays','country','localisation','géographie'] },
   // ── BONUS ──
   { key: "Résumé du profil",          label: 'Résumé du profil',          required: false, group: 'bonus',     aliases: ["résumé du profil","resume du profil",'résumé','resume','summary','profil','bio','about','description_profil','linkedin_summary','description sur l\'emploi',"description sur l'emploi",'profil summary','linkedin summary','headline du profil'] },
@@ -6637,11 +6637,16 @@ async function parseCsvRow(line, delim) {
   return result;
 }
 
+function lpDelim(line) {
+  const n = ch => (line || '').split(ch).length - 1;
+  return n('\t') > Math.max(n(';'), n(',')) ? '\t' : (n(';') > n(',') ? ';' : ',');
+}
+
 // ── Parseur CSV complet : guillemets, virgules et retours à la ligne dans les champs, BOM, CRLF ──
 function parseCsvText(text) {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
   const firstLine = text.split(/\r\n|\n|\r/, 1)[0] || '';
-  const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
+  const delim = lpDelim(firstLine);
   const rows = [];
   let row = [], cur = '', inQ = false;
   for (let i = 0; i < text.length; i++) {
@@ -6669,6 +6674,9 @@ function parseCsvText(text) {
 // Lecture UTF-8 avec repli Windows-1252 (exports Excel français)
 async function readCsvText(file) {
   const buf = await file.arrayBuffer();
+  const b = new Uint8Array(buf.slice(0, 2));
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
   catch (e) { return new TextDecoder('windows-1252').decode(buf); }
 }
@@ -6687,9 +6695,48 @@ function uniqueHeaders(headers) {
   });
 }
 
+// Export avec une seule colonne « Full Name » : on en tire Prénom et Nom
+function lpSplitFullName(rows) {
+  if (!rows.length) return rows;
+  const h = rows[0].map(normalize);
+  const first = LP_FIELDS[0].aliases.map(normalize);
+  if (h.some(x => first.includes(x) || /prenom|firstname|givenname/.test(x))) return rows;
+  const i = h.findIndex(x => ['fullname', 'nomcomplet', 'contactname', 'name', 'personnenom'].includes(x));
+  if (i === -1) return rows;
+  return rows.map((r, k) => {
+    if (k === 0) return r.concat(['Prénom', 'Nom']);
+    const parts = String(r[i] || '').trim().split(/\s+/);
+    return r.concat([parts[0] || '', parts.slice(1).join(' ')]);
+  });
+}
+
+// Fichier envoyé au serveur : colonnes renommées selon le mapping, les autres conservées à la suite
+async function lpMappedFile(maxRows) {
+  const { rows: raw } = parseCsvText(await readCsvText(selectedCsvFile));
+  if (!raw.length) return selectedCsvFile;
+  const rows = lpSplitFullName(raw);
+  const origHeaders = uniqueHeaders(rows[0]);
+  const mapping = Object.keys(currentMapping).length ? currentMapping : autoDetectMapping(origHeaders);
+  const lpHeaders = LP_FIELDS.map(f => f.key);
+  const mappedCols = new Set(Object.values(mapping));
+  const extraIdx = origHeaders.map((h, i) => (mappedCols.has(h) || lpHeaders.includes(h)) ? -1 : i).filter(i => i !== -1);
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const out = [lpHeaders.concat(extraIdx.map(i => origHeaders[i])).map(q).join(',')];
+  const last = maxRows ? Math.min(rows.length, maxRows + 1) : rows.length;
+  for (let r = 1; r < last; r++) {
+    const vals = rows[r];
+    const mapped = lpHeaders.map(lp => {
+      const idx = mapping[lp] ? origHeaders.indexOf(mapping[lp]) : -1;
+      return idx !== -1 ? vals[idx] : '';
+    });
+    out.push(mapped.concat(extraIdx.map(i => vals[i])).map(q).join(','));
+  }
+  return new File([new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv;charset=utf-8' })], selectedCsvFile.name, { type: 'text/csv' });
+}
+
 function parseCsvHeaders(file) {
   return readCsvText(file).then(text => {
-    const { rows, delim } = parseCsvText(text);
+    const parsed = parseCsvText(text), delim = parsed.delim, rows = lpSplitFullName(parsed.rows);
     if (!rows.length) throw 'CSV vide';
     const headers = uniqueHeaders(rows[0]);
     const preview = rows.slice(1, 4);
@@ -6852,7 +6899,7 @@ function showFileInfo(file) {
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     const lines = text.split('\n').map(function(l){ return l.replace(/\r$/,''); }).filter(function(l){ return l.trim(); });
     const nb = Math.max(0, lines.length - 1);
-    const delim = ((lines[0]||'').match(/;/g)||[]).length > ((lines[0]||'').match(/,/g)||[]).length ? ';' : ',';
+    const delim = lpDelim(lines[0]);
     const nbCols = lines[0] ? lines[0].split(delim).length : 0;
     const meta = document.getElementById('fileMeta');
     if (meta) meta.textContent = nb + ' contact' + (nb>1?'s':'') + ' · ' + nbCols + ' colonnes détectées';
@@ -6950,42 +6997,10 @@ async function startGeneration() {
     // Appliquer le mapping : re-créer le CSV avec les colonnes LeadPage.
     // Les colonnes non mappées (icebreakers, etc.) sont conservées à la suite pour le CSV final.
     let fileToSend = selectedCsvFile;
-    if (Object.keys(currentMapping).length > 0) {
-      try {
-        const text = await readCsvText(selectedCsvFile);
-        const { rows } = parseCsvText(text);
-        const origHeaders = uniqueHeaders(rows[0]);
-        const lpHeaders   = LP_FIELDS.map(f => f.key);
-        const mappedCols  = new Set(Object.values(currentMapping));
-        const extraIdx    = origHeaders.map((h, i) => (mappedCols.has(h) || lpHeaders.includes(h)) ? -1 : i).filter(i => i !== -1);
-        const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-
-        const out = [lpHeaders.concat(extraIdx.map(i => origHeaders[i])).map(q).join(',')];
-        const lastRow = testN ? Math.min(rows.length, testN + 1) : rows.length;
-        for (let r = 1; r < lastRow; r++) {
-          const vals = rows[r];
-          const mappedVals = lpHeaders.map(lp => {
-            const srcCol = currentMapping[lp];
-            const idx = srcCol ? origHeaders.indexOf(srcCol) : -1;
-            return idx !== -1 ? vals[idx] : '';
-          });
-          out.push(mappedVals.concat(extraIdx.map(i => vals[i])).map(q).join(','));
-        }
-        const blob = new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv;charset=utf-8' });
-        fileToSend = new File([blob], selectedCsvFile.name, { type: 'text/csv' });
-      } catch(e) {
-        console.warn('Mapping CSV échoué, envoi original:', e);
-        showToast('Mapping non appliqué : le fichier original est envoyé', '#F59E0B');
-      }
-    }
-
-    if (testN && fileToSend === selectedCsvFile) {
-      try {
-        const t = await readCsvText(selectedCsvFile);
-        const pr = parseCsvText(t).rows.slice(0, testN + 1);
-        const q2 = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-        fileToSend = new File([new Blob(['\ufeff' + pr.map(r => r.map(q2).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' })], selectedCsvFile.name, { type: 'text/csv' });
-      } catch (e3) { console.warn('Test: découpe impossible', e3); }
+    try { fileToSend = await lpMappedFile(testN); }
+    catch (e) {
+      console.warn('Mapping CSV échoué, envoi original:', e);
+      showToast('Mapping non appliqué : le fichier original est envoyé', '#F59E0B');
     }
     formData.append('file', fileToSend);
     formData.append('name', campaignName);
@@ -9969,7 +9984,7 @@ function cmApprisesRender() {
 async function lpAngles() {
   if (!selectedCsvFile) { showToast('Importez d’abord votre fichier de contacts', '#F59E0B'); return; }
   const st = document.getElementById('msg-angles-state'); if (st) st.textContent = 'Analyse des postes…';
-  const fd = new FormData(); fd.append('file', selectedCsvFile);
+  const fd = new FormData(); fd.append('file', await lpMappedFile());
   const cs = document.getElementById('charte-selector'); if (cs && cs.value && cs.value !== 'default') fd.append('charte_id', cs.value);
   let d;
   try {
@@ -10065,7 +10080,7 @@ async function lpFocusAi() {
   if (!selectedCsvFile) { showToast('Importez d’abord votre fichier de contacts', '#F59E0B'); return; }
   lpFocusRender();
   const btn = document.getElementById('focus-ai-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Analyse…'; }
-  const fd = new FormData(); fd.append('file', selectedCsvFile);
+  const fd = new FormData(); fd.append('file', await lpMappedFile());
   const cs = document.getElementById('charte-selector'); if (cs && cs.value && cs.value !== 'default') fd.append('charte_id', cs.value);
   try {
     const r = await fetch(API_URL + '/api/campaigns/propose-focus', { method: 'POST', headers: { 'Authorization': 'Bearer ' + authToken }, body: fd });
@@ -10414,7 +10429,7 @@ function showPreviewBeforeGen(csvText, filename) {
     text2 = text2.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
     var lines = text2.split('\n').filter(function(l){ return l.trim(); });
     if (lines.length < 2) return;
-    var delim = (lines[0].match(/;/g)||[]).length > (lines[0].match(/,/g)||[]).length ? ';' : ',';
+    var delim = lpDelim(lines[0]);
     var headers = parseRow(lines[0], delim).map(function(h){ return h.replace(/^["']|["']$/g,'').toLowerCase().trim(); });
     var vals    = parseRow(lines[1], delim).map(function(v){ return v.replace(/^["']|["']$/g,'').trim(); });
 
