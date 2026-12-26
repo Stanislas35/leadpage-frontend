@@ -3684,7 +3684,7 @@ nav { background: rgba(27,36,85,.9) !important; }
 /* LeadMessage masque (window.LP_LM_OFF) */
 html.lm-off .nav-xlink, html.lm-off #lp-messages, html.lm-off a[href="messages/"],
 html.lm-off #sb-switch, html.lm-off #sb-discover, html.lm-off #sb-unlock, html.lm-off #lm-reset-card,
-html.lm-off #gen-format, html.lm-off #gen-msg-info, html.lm-off #cm-brief,
+html.lm-off #gen-format, html.lm-off #gen-msg-info, html.lm-off #cm-b-exg,
 html.lm-off label:has(> #cm-b-controle) { display: none !important; }
 
 
