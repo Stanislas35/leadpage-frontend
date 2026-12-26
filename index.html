@@ -5767,6 +5767,15 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
           </label>
           <p id="prof-alerts-note" style="font-size:12px;color:var(--text3);margin-top:8px"></p>
         </div>
+        <div style="grid-column:1/-1;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px 28px">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:10px">Domaine personnalisé des liens</h2>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:10px">Vos liens de lecture s’affichent à votre nom. Choisissez un sous-domaine, chez votre hébergeur créez un enregistrement <b>CNAME</b> vers <code id="prof-domain-target">notre serveur</code>, puis prévenez-nous pour l’activation.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input class="form-input" id="prof-domain" placeholder="docs.votre-entreprise.fr" style="flex:1;min-width:220px">
+            <button class="btn btn-primary" onclick="saveLinkDomain(this)">Vérifier</button>
+          </div>
+          <p id="prof-domain-note" style="font-size:12px;color:var(--text3);margin-top:8px"></p>
+        </div>
         <div style="grid-column:1/-1;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px">
           <h2 style="font-size:16px;font-weight:700;margin-bottom:20px">Identité</h2>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
@@ -7265,6 +7274,28 @@ async function saveReadAlerts(box) {
   }
 }
 
+function linkDomainNote(domain, ok) {
+  document.getElementById('prof-domain-note').textContent = !domain ? 'Aucun domaine : les liens utilisent notre adresse par défaut.'
+    : ok ? 'Actif. Les liens des prochaines campagnes utiliseront https://' + domain + '.'
+    : 'Pas encore actif : vérifiez le CNAME et l\u2019activation (la propagation peut prendre quelques heures), puis cliquez sur Vérifier.';
+}
+
+async function saveLinkDomain(btn) {
+  const orig = btn.textContent;
+  btn.textContent = 'Vérification…';
+  btn.disabled = true;
+  try {
+    const r = await apiCall('POST', '/api/auth/link-domain', { domain: document.getElementById('prof-domain').value.trim() }, true);
+    document.getElementById('prof-domain').value = r.domain;
+    linkDomainNote(r.domain, r.verified);
+  } catch(e) {
+    showToast('Erreur: ' + e.message, '#EF4444');
+  } finally {
+    btn.textContent = orig;
+    btn.disabled = false;
+  }
+}
+
 // ---- CHARGER PROFIL ---------------------
 async function loadProfile() {
   if (!authToken) return;
@@ -7284,6 +7315,9 @@ async function loadProfile() {
       if (el && val) el.value = val;
     }
     document.getElementById('prof-alerts').checked = !!user.read_alerts;
+    document.getElementById('prof-domain').value = user.link_domain || '';
+    if (user.link_target) document.getElementById('prof-domain-target').textContent = user.link_target;
+    linkDomainNote(user.link_domain, user.link_domain_verified);
     document.getElementById('prof-alerts-note').textContent = user.mail_ready
       ? 'Envoyé à ' + (user.contact_email || user.email) + ' (l\u2019adresse email de votre profil, sinon celle de votre compte).'
       : 'L\u2019envoi d\u2019emails n\u2019est pas encore configuré sur le serveur : aucune alerte ne partira.';
