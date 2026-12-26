@@ -5759,6 +5759,14 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
         <button class="btn btn-primary" onclick="saveProfile(this)">Sauvegarder</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div style="grid-column:1/-1;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px 28px">
+          <h2 style="font-size:16px;font-weight:700;margin-bottom:10px">Alertes de lecture</h2>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer">
+            <input type="checkbox" id="prof-alerts" onchange="saveReadAlerts(this)" style="margin-top:3px">
+            <span>Recevoir un email quand un prospect lit son document (un seul par prospect, à envoyer sous forme de lien).</span>
+          </label>
+          <p id="prof-alerts-note" style="font-size:12px;color:var(--text3);margin-top:8px"></p>
+        </div>
         <div style="grid-column:1/-1;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px">
           <h2 style="font-size:16px;font-weight:700;margin-bottom:20px">Identité</h2>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
@@ -7242,6 +7250,20 @@ async function saveProfile(btn) {
   }
 }
 
+async function saveReadAlerts(box) {
+  const on = box.checked;
+  box.disabled = true;
+  try {
+    await apiCall('PUT', '/api/auth/profile', { read_alerts: on }, true);
+    showToast(on ? 'Alertes de lecture activées' : 'Alertes de lecture désactivées');
+  } catch(e) {
+    box.checked = !on;
+    showToast('Erreur: ' + e.message, '#EF4444');
+  } finally {
+    box.disabled = false;
+  }
+}
+
 // ---- CHARGER PROFIL ---------------------
 async function loadProfile() {
   if (!authToken) return;
@@ -7260,6 +7282,10 @@ async function loadProfile() {
       const el = document.getElementById(id);
       if (el && val) el.value = val;
     }
+    document.getElementById('prof-alerts').checked = !!user.read_alerts;
+    document.getElementById('prof-alerts-note').textContent = user.mail_ready
+      ? 'Envoyé à ' + user.email + '.'
+      : 'L\u2019envoi d\u2019emails n\u2019est pas encore configuré sur le serveur : aucune alerte ne partira.';
   } catch(e) {
     console.error('loadProfile:', e);
     ['prof-name','prof-company','prof-email','prof-website'].forEach(id => { const el = document.getElementById(id); if (el) el.placeholder = ''; });
