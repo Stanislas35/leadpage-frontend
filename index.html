@@ -3708,7 +3708,7 @@ nav { background: rgba(27,36,85,.9) !important; }
 /* LeadMessage masque (window.LP_LM_OFF) */
 html.lm-off .nav-xlink, html.lm-off #lp-messages, html.lm-off a[href="messages/"],
 html.lm-off #sb-switch, html.lm-off #sb-discover, html.lm-off #sb-unlock, html.lm-off #lm-reset-card,
-html.lm-off #gen-format, html.lm-off #gen-msg-info, html.lm-off #cm-brief,
+html.lm-off #gen-format, html.lm-off #gen-msg-info, html.lm-off #cm-b-exg,
 html.lm-off label:has(> #cm-b-controle) { display: none !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style id="signal-theme">
@@ -5489,13 +5489,14 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
               <div class="form-group"><label class="form-label">Site web</label><input class="form-input" id="cm-website" placeholder="https://..." oninput="cmTryFetchColors(this.value)"></div>
             </div>
             <div class="form-group" style="margin-bottom:16px"><label class="form-label">Description de l'offre</label><textarea class="form-input" id="cm-desc" rows="3" placeholder="Décrivez l'offre en 3-5 phrases. L'IA s'en servira pour personnaliser chaque PDF..."></textarea></div>
+            <div class="form-group" style="margin-bottom:16px"><label class="form-label">Votre formule (ce que le prospect reçoit)</label><textarea class="form-input" id="cm-b-formule" rows="2" maxlength="600" placeholder="Ex : 1 film de 2 min et 6 extraits courts, livrés en 4 semaines, à partir de 1 500 € HT"></textarea><div style="font-size:11px;color:var(--text3);margin-top:5px">Quantités, livrables, délais et tarif : repris à l'identique dans tous les PDF. Sans cette précision, l'IA reste générale.</div></div>
             <div class="form-group" style="margin-bottom:16px">
               <label class="form-label">Client (optionnel)</label>
               <select class="form-input" id="cm-client" style="font-size:13px"><option value="">Aucun client</option></select>
               <div style="font-size:11px;color:var(--text3);margin-top:5px">Les campagnes lancées avec cette charte sont rattachées à ce client. Gérez vos clients dans l'onglet Clients.</div>
             </div>
             <details id="cm-brief" style="margin-bottom:16px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg3)">
-              <summary style="cursor:pointer;font-weight:700;font-size:13px">Brief pour LeadMessage <span style="font-weight:500;color:var(--text3)">(facultatif, le plus gros gain de qualité)</span></summary>
+              <summary style="cursor:pointer;font-weight:700;font-size:13px">Préciser votre cible et vos preuves <span style="font-weight:500;color:var(--text3)">(facultatif, gros gain de qualité)</span></summary>
               <div style="font-size:12px;color:var(--text3);margin:8px 0 12px">Ce que vous savez et que l'IA ne peut pas deviner. Les « preuves » sont les seules références ou chiffres que l'IA aura le droit de citer.</div>
               <div class="form-group" style="margin-bottom:10px"><label class="form-label">À qui vous vendez</label><input class="form-input" id="cm-b-cible" maxlength="300" placeholder="Ex : dirigeants de PME industrielles de 20 à 200 salariés" style="font-size:13px"></div>
               <div class="form-group" style="margin-bottom:10px"><label class="form-label">3 problèmes que votre offre résout (un par ligne)</label><textarea class="form-input" id="cm-b-problemes" rows="3" style="font-size:13px" placeholder="Prospection irrégulière&#10;Pas le temps de relancer&#10;Aucune visibilité sur les résultats"></textarea></div>
@@ -5505,7 +5506,7 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
                 <div class="form-group"><label class="form-label">Mots interdits (séparés par des virgules)</label><input class="form-input" id="cm-b-bans" placeholder="synergie, solution, leader" style="font-size:13px"></div>
                 <div class="form-group"><label class="form-label">Mots à privilégier</label><input class="form-input" id="cm-b-prefs" placeholder="concret, rendez-vous, délai" style="font-size:13px"></div>
               </div>
-              <div class="form-group" style="margin-bottom:6px"><label class="form-label">1 à 3 messages que vous aimez (collez-les, un par case)</label>
+              <div class="form-group" id="cm-b-exg" style="margin-bottom:6px"><label class="form-label">1 à 3 messages que vous aimez (collez-les, un par case)</label>
                 <textarea class="form-input" id="cm-b-ex1" rows="3" style="font-size:13px;margin-bottom:6px" placeholder="Exemple 1"></textarea>
                 <textarea class="form-input" id="cm-b-ex2" rows="3" style="font-size:13px;margin-bottom:6px" placeholder="Exemple 2 (facultatif)"></textarea>
                 <textarea class="form-input" id="cm-b-ex3" rows="3" style="font-size:13px" placeholder="Exemple 3 (facultatif)"></textarea>
@@ -9853,7 +9854,7 @@ let cmApprises = [];
 function cmBriefFill(b) {
   b = b || {};
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ''; };
-  set('cm-b-cible', b.cible); set('cm-b-problemes', (b.problemes || []).join('\n')); set('cm-b-preuves', (b.preuves || []).join('\n'));
+  set('cm-b-formule', b.formule); set('cm-b-cible', b.cible); set('cm-b-problemes', (b.problemes || []).join('\n')); set('cm-b-preuves', (b.preuves || []).join('\n'));
   set('cm-b-diff', b.difference); set('cm-b-bans', (b.mots_interdits || []).join(', ')); set('cm-b-prefs', (b.mots_preferes || []).join(', '));
   [1, 2, 3].forEach(i => set('cm-b-ex' + i, (b.exemples || [])[i - 1]));
   cmApprises = (b.apprises || []).slice();
@@ -9865,7 +9866,7 @@ function cmBriefRead() {
   const v = id => ((document.getElementById(id) || {}).value || '').trim();
   const lines = t => t.split('\n').map(x => x.trim()).filter(Boolean);
   const csv = t => t.split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
-  return { cible: v('cm-b-cible'), problemes: lines(v('cm-b-problemes')), preuves: lines(v('cm-b-preuves')), difference: v('cm-b-diff'),
+  return { formule: v('cm-b-formule'), cible: v('cm-b-cible'), problemes: lines(v('cm-b-problemes')), preuves: lines(v('cm-b-preuves')), difference: v('cm-b-diff'),
     mots_interdits: csv(v('cm-b-bans')), mots_preferes: csv(v('cm-b-prefs')), exemples: [v('cm-b-ex1'), v('cm-b-ex2'), v('cm-b-ex3')].filter(Boolean), apprises: cmApprises.slice(),
     controle_envoi: !((document.getElementById('cm-b-controle') || {}).checked === false) };
 }
