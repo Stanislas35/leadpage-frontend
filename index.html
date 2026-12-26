@@ -5609,8 +5609,8 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
           <!-- STEP 3 — BLOCS PDF -->
           <div id="cm-content3" style="display:none">
             <div class="lpx-tpl" id="cm-tpl">
-              <h4>Modèle sur mesure (IA)</h4>
-              <p>L'IA conçoit une seule fois la meilleure structure de document pour votre offre. Vous la validez, elle est enregistrée sur cette charte et ne bouge plus : seuls les textes s'adaptent à chaque prospect.</p>
+              <h4>Laissez l’IA imaginer votre PDF d’après votre site</h4>
+              <p>Recommandé : elle lit votre site et conçoit le document de 2 pages le plus adapté à votre prospection. Aucune description à rédiger. Vous validez l'aperçu, la structure est enregistrée sur cette charte et les textes s'adaptent à chaque prospect. Sinon, composez vous-même les blocs ci-dessous.</p>
               <div id="cm-tpl-body"></div>
             </div>
             <div id="cm-blocs-head" style="font-size:13px;font-weight:700;margin-bottom:16px">Composition du PDF <span id="cm-blocs-count" style="color:var(--text2);font-weight:400;font-size:12px">— 5 blocs actifs</span></div>
@@ -9418,6 +9418,7 @@ function closeCharteModal() {
 function cmRenderStep(step) {
   cmStep = step;
   try { cmInitBlocMoves(); cmMailVisibility(); } catch (e) {}
+  if (step === 3 && !cmTplBusy) cmTplRender();   // reprend l'adresse du site saisie à l'étape 1
   [1,2,3].forEach(i => {
     const s = document.getElementById('cm-step' + i);
     const n = document.getElementById('cm-snum' + i);
@@ -9813,7 +9814,8 @@ function cmTplRender() {
     h = '<div style="font-size:12.5px;margin-bottom:6px"><b>Modèle validé et enregistré.</b> ' + cmTplEsc(cmTemplate.summary || '') + '</div>' + cmTplSections(cmTemplate)
       + '<div class="lpx-tpl-actions"><button class="btn btn-secondary" onclick="cmTplDesign(false)">Concevoir un autre modèle</button><button class="btn btn-secondary" onclick="cmTplRemove()">Revenir aux blocs classiques</button></div>';
   } else {
-    h = '<div class="lpx-tpl-row"><input class="form-input" id="cm-tpl-guid" placeholder="Une idée en tête ? (facultatif)"><button class="btn btn-primary" onclick="cmTplDesign(false)">Concevoir avec l’IA</button></div>';
+    h = '<div class="lpx-tpl-row"><input class="form-input" id="cm-tpl-url" placeholder="www.votre-site.fr" value="' + cmTplEsc((document.getElementById('cm-website') || {}).value || '') + '"><button class="btn btn-primary" onclick="cmTplDesign(false)">✨ Imaginer mon PDF</button></div>'
+      + '<input class="form-input" id="cm-tpl-guid" style="margin-top:8px;width:100%" placeholder="Une envie particulière ? (facultatif)">';
   }
   if (cmTplErr) h += '<div style="color:#EF4444;font-size:12px;margin-top:8px">' + cmTplEsc(cmTplErr) + '</div>';
   box.innerHTML = h;
@@ -9821,14 +9823,17 @@ function cmTplRender() {
 async function cmTplDesign(isFeedback) {
   if (cmTplBusy) return;
   const g = document.getElementById('cm-tpl-guid'), f = document.getElementById('cm-tpl-fb');
+  const u = document.getElementById('cm-tpl-url');
+  if (u && u.value.trim()) document.getElementById('cm-website').value = u.value.trim();
   const body = {
+    brief: { idees: !((document.getElementById('cm-b-idees') || {}).checked === false) },
     name: document.getElementById('cm-name').value.trim(), website: document.getElementById('cm-website').value.trim(),
     offer_description: document.getElementById('cm-desc').value.trim(), calendly_url: document.getElementById('cm-calendly').value.trim(),
     color_primary: cmColor1, color_accent: cmColor2, sector: cmSecteur, writing_style: cmCurrentStyle, emoji_level: cmCurrentEmoji,
     logo_base64: cmLogoBase64 || null, guidance: g ? g.value.trim() : '', feedback: isFeedback && f ? f.value.trim() : '',
     previous_template: isFeedback && cmTplDraft ? cmTplDraft.template : (cmTemplate && !cmTplClear ? cmTemplate : null),
   };
-  if (!body.offer_description && !body.website) { cmTplErr = 'Renseignez la description de votre offre ou votre site web (étape 1) pour que l’IA puisse concevoir le modèle.'; cmTplRender(); return; }
+  if (!body.offer_description && !body.website) { cmTplErr = 'Indiquez l’adresse de votre site (ou décrivez votre offre à l’étape 1).'; cmTplRender(); return; }
   cmTplErr = ''; cmTplBusy = 'Démarrage'; cmTplRender();
   try {
     const { job_id } = await apiCall('POST', '/api/chartes/template/design', body, true);
@@ -9836,7 +9841,11 @@ async function cmTplDesign(isFeedback) {
       await new Promise(r => setTimeout(r, 2500));
       const st = await apiCall('GET', '/api/chartes/template/design/' + job_id, null, true);
       if (st.status === 'running') { cmTplBusy = st.step || 'Conception'; cmTplRender(); continue; }
-      if (st.status === 'done') { cmTplDraft = { template: st.template, pdf_base64: st.pdf_base64 }; cmTplBusy = null; cmTplRender(); return; }
+      if (st.status === 'done') {
+        const d = document.getElementById('cm-desc');
+        if (st.offer_description && d && !d.value.trim()) { d.value = st.offer_description; showToast('Description de l’offre remplie d’après votre site : relisez-la à l’étape 1'); }
+        cmTplDraft = { template: st.template, pdf_base64: st.pdf_base64 }; cmTplBusy = null; cmTplRender(); return;
+      }
       throw new Error(st.error || 'La conception a échoué');
     }
     throw new Error('Délai dépassé, réessayez');
@@ -9846,7 +9855,8 @@ async function cmTplValidate() {
   cmTemplate = cmTplDraft.template; cmTplDraft = null; cmTplClear = false; cmTplErr = ''; cmTplRender();
   if (!cmEditId) { showToast('Modèle validé. Cliquez sur « Sauvegarder » pour créer la charte avec ce modèle.'); return; }
   try {
-    await apiCall('PUT', '/api/chartes/' + cmEditId, { custom_template: cmTemplate }, true);
+    const desc = document.getElementById('cm-desc').value.trim(), site = document.getElementById('cm-website').value.trim();
+    await apiCall('PUT', '/api/chartes/' + cmEditId, Object.assign({ custom_template: cmTemplate }, desc ? { offer_description: desc } : {}, site ? { website: site } : {}), true);
     showToast('Modèle validé et enregistré sur la charte');
     loadChartes();
   } catch (e) { cmTplErr = 'Modèle validé mais non enregistré : ' + (e.message || 'erreur'); cmTplRender(); }
