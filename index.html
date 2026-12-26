@@ -7242,6 +7242,7 @@ async function saveProfile(btn) {
     }
     await apiCall('PUT', '/api/auth/profile', payload, true);
     showToast('Profil sauvegardé !');
+    loadProfile();
   } catch(e) {
     showToast('Erreur: ' + e.message, '#EF4444');
   } finally {
@@ -7284,7 +7285,7 @@ async function loadProfile() {
     }
     document.getElementById('prof-alerts').checked = !!user.read_alerts;
     document.getElementById('prof-alerts-note').textContent = user.mail_ready
-      ? 'Envoyé à ' + user.email + '.'
+      ? 'Envoyé à ' + (user.contact_email || user.email) + ' (l\u2019adresse email de votre profil, sinon celle de votre compte).'
       : 'L\u2019envoi d\u2019emails n\u2019est pas encore configuré sur le serveur : aucune alerte ne partira.';
   } catch(e) {
     console.error('loadProfile:', e);
