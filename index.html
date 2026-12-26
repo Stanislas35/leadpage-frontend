@@ -9831,7 +9831,7 @@ async function cmTplDesign(isFeedback) {
     offer_description: document.getElementById('cm-desc').value.trim(), calendly_url: document.getElementById('cm-calendly').value.trim(),
     color_primary: cmColor1, color_accent: cmColor2, sector: cmSecteur, writing_style: cmCurrentStyle, emoji_level: cmCurrentEmoji,
     logo_base64: cmLogoBase64 || null, guidance: g ? g.value.trim() : '', feedback: isFeedback && f ? f.value.trim() : '',
-    previous_template: isFeedback && cmTplDraft ? cmTplDraft.template : (cmTemplate && !cmTplClear ? cmTemplate : null),
+    previous_template: isFeedback && cmTplDraft ? cmTplDraft.template : null,   // « un autre modèle » repart du site, pas de l'ancien
   };
   if (!body.offer_description && !body.website) { cmTplErr = 'Indiquez l’adresse de votre site (ou décrivez votre offre à l’étape 1).'; cmTplRender(); return; }
   cmTplErr = ''; cmTplBusy = 'Démarrage'; cmTplRender();
