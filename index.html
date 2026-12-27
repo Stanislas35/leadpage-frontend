@@ -5831,6 +5831,8 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
             <textarea class="form-input" id="cm-page-proofs" rows="3" style="font-size:13px;margin:0" placeholder="Ex : Refonte du site de la société X en 2025" oninput="document.getElementById('cm-b-preuves').value=this.value"></textarea>
             <div class="lpp-hint">Ce sont les « preuves » de la charte : le prospect les lit mot pour mot. Sans référence, le bloc n'apparaît pas.</div>
           </div>
+          <label class="lpp-check"><input type="checkbox" id="cm-page-maquette" checked> Un exemple visuel au logo du prospect (avec la reprise de votre site)</label>
+          <label class="lpp-check"><input type="checkbox" id="cm-page-tri" checked> Mettre en avant les sections utiles à chaque prospect et retirer les autres</label>
           <label class="lpp-check"><input type="checkbox" id="cm-page-interest" checked> Bouton « Ça m'intéresse » (le contact se signale en un clic)</label>
           <div class="lpp-hint">Le bouton « Prendre rendez-vous » apparaît si un lien d'agenda est renseigné à l'étape 1.</div>
           <div class="lpp-foot">
@@ -9692,6 +9694,8 @@ function cmPageFill(p) {
   p = p || {};
   const b = Array.isArray(p.blocks) ? p.blocks : ['idees', 'offre', 'etapes', 'preuves'];
   Array.prototype.forEach.call(document.querySelectorAll('#cm-page-blocks [data-b]'), function (i) { i.checked = b.indexOf(i.dataset.b) >= 0; });
+  document.getElementById('cm-page-maquette').checked = p.maquette !== false;
+  document.getElementById('cm-page-tri').checked = p.tri !== false;
   document.getElementById('cm-page-interest').checked = p.interest !== false;
   cmPageSync();
 }
@@ -9760,6 +9764,7 @@ let cmSiteRefresh = false;
 document.addEventListener('change', function (e) { if (e.target && e.target.id === 'cm-site-on' && !e.target.checked) cmSiteRefresh = true; });
 function cmPageRead() {
   return { blocks: Array.prototype.map.call(document.querySelectorAll('#cm-page-blocks [data-b]:checked'), function (i) { return i.dataset.b; }),
+    maquette: document.getElementById('cm-page-maquette').checked, tri: document.getElementById('cm-page-tri').checked,
     interest: document.getElementById('cm-page-interest').checked };
 }
 async function cmPagePreview() {
