@@ -4113,7 +4113,8 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
 .lpp-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:12px 0}
 .lpp-blocks label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer}
 .lpp-blocks i{display:block;font-style:normal;font-size:12px;color:var(--text3)}
-.lpp-panel textarea{margin:0 0 10px;font-size:13px}
+.lpp-link{border:0;background:none;padding:0;margin-top:4px;font:inherit;font-size:12px;color:#2B50FF;text-decoration:underline;cursor:pointer}
+@media (max-width:600px){.cm-stepb{padding:10px 4px!important;flex-direction:column;gap:4px!important;font-size:11px!important;text-align:center}}
 .lpp-check{display:flex;gap:9px;align-items:center;cursor:pointer}
 .lpp-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .lpp-modal{position:fixed;inset:0;z-index:10001;background:rgba(10,11,13,.65);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -5317,20 +5318,11 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
         </div>
         <!-- RÉGLAGES DE LA LANDING PAGE -->
         <div id="page-panel" class="lpp-panel" style="display:none">
-          <b>Votre landing page</b>
-          <div class="lpp-hint">L'accroche et l'appel à l'action sont écrits pour chaque contact. Choisissez les blocs à afficher.</div>
-          <div class="lpp-blocks">
-            <label><input type="checkbox" data-b="idees" checked onchange="lpPageSave()"><span><b>3 idées sur mesure</b><i>Différentes pour chaque contact</i></span></label>
-            <label><input type="checkbox" data-b="offre" checked onchange="lpPageSave()"><span><b>Votre offre</b><i>Trois points, communs à la campagne</i></span></label>
-            <label><input type="checkbox" data-b="etapes" checked onchange="lpPageSave()"><span><b>Déroulé</b><i>Trois étapes, communes à la campagne</i></span></label>
-            <label><input type="checkbox" data-b="preuves" onchange="lpPageSave()"><span><b>Vos références</b><i>Recopiées telles quelles, jamais inventées</i></span></label>
-          </div>
-          <textarea id="page-proofs" class="form-input" rows="3" maxlength="800" style="display:none" placeholder="Une référence réelle par ligne (5 au plus). Exemple : Refonte du site de la société X en 2025" oninput="lpPageSave()"></textarea>
-          <label class="lpp-check"><input type="checkbox" id="page-interest" checked onchange="lpPageSave()"> Bouton « Ça m'intéresse » (le contact se signale en un clic)</label>
-          <div id="page-booking" class="lpp-hint"></div>
+          <div id="page-summary"></div>
+          <button type="button" class="lpp-link" onclick="lpPageEdit()">Modifier dans la charte</button>
           <div class="lpp-foot">
             <button type="button" class="btn btn-ghost" id="page-preview-btn" onclick="lpPreviewPage()">Voir un aperçu gratuit</button>
-            <span class="lpp-hint">Généré sur le premier contact de votre fichier, sans débiter de crédit.</span>
+            <span class="lpp-hint">Sur le premier contact de votre fichier, sans débiter de crédit.</span>
           </div>
         </div>
         <div id="gen-opt-error" style="display:none;color:#EF4444;font-size:12px;margin-top:-12px;margin-bottom:8px">⚠ Cochez le PDF, la landing page, ou les deux</div>
@@ -5545,14 +5537,17 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
 
         <!-- Steps bar -->
         <div style="display:flex;border-bottom:1px solid var(--border)">
-          <div id="cm-step1" style="flex:1;padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;background:rgba(27,45,107,0.08);color:var(--pink)">
+          <div id="cm-step1" class="cm-stepb" style="flex:1;padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;background:rgba(27,45,107,0.08);color:var(--pink)">
             <div id="cm-snum1" style="width:20px;height:20px;border-radius:50%;background:var(--pink);color:white;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0">1</div> Identité
           </div>
-          <div id="cm-step2" style="flex:1;padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text3)">
+          <div id="cm-step2" class="cm-stepb" style="flex:1;padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text3)">
             <div id="cm-snum2" style="width:20px;height:20px;border-radius:50%;background:var(--bg4);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0">2</div> Secteur
           </div>
-          <div id="cm-step3" style="flex:1;padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text3)">
+          <div id="cm-step3" class="cm-stepb" style="flex:1;padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text3)">
             <div id="cm-snum3" style="width:20px;height:20px;border-radius:50%;background:var(--bg4);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0">3</div> Blocs PDF
+          </div>
+          <div id="cm-step4" class="cm-stepb" style="flex:1;padding:12px 16px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text3)">
+            <div id="cm-snum4" style="width:20px;height:20px;border-radius:50%;background:var(--bg4);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0">4</div> Landing page
           </div>
         </div>
 
@@ -5808,6 +5803,29 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
             </div>
 
           </div>
+
+        <!-- STEP 4 : LANDING PAGE -->
+        <div id="cm-content4" style="display:none;font-size:13px;line-height:1.5">
+          <b style="font-size:15px">La landing page de ce client</b>
+          <div class="lpp-hint">Réglée une fois ici, utilisée à chaque campagne avec la case « Landing page personnalisée ». L'accroche et l'appel à l'action sont écrits pour chaque contact.</div>
+          <div class="lpp-blocks" id="cm-page-blocks">
+            <label><input type="checkbox" data-b="idees" checked><span><b>3 idées sur mesure</b><i>Différentes pour chaque contact</i></span></label>
+            <label><input type="checkbox" data-b="offre" checked><span><b>Votre offre</b><i>Trois points, communs à la campagne</i></span></label>
+            <label><input type="checkbox" data-b="etapes" checked><span><b>Déroulé</b><i>Trois étapes, communes à la campagne</i></span></label>
+            <label><input type="checkbox" data-b="preuves" checked onchange="cmPageSync()"><span><b>Références</b><i>Recopiées telles quelles, jamais inventées</i></span></label>
+          </div>
+          <div id="cm-page-proofs-box" style="margin-bottom:10px">
+            <label class="form-label" for="cm-page-proofs">Vos références réelles (une par ligne, 5 au plus)</label>
+            <textarea class="form-input" id="cm-page-proofs" rows="3" style="font-size:13px;margin:0" placeholder="Ex : Refonte du site de la société X en 2025" oninput="document.getElementById('cm-b-preuves').value=this.value"></textarea>
+            <div class="lpp-hint">Ce sont les « preuves » de la charte : le prospect les lit mot pour mot. Sans référence, le bloc n'apparaît pas.</div>
+          </div>
+          <label class="lpp-check"><input type="checkbox" id="cm-page-interest" checked> Bouton « Ça m'intéresse » (le contact se signale en un clic)</label>
+          <div class="lpp-hint">Le bouton « Prendre rendez-vous » apparaît si un lien d'agenda est renseigné à l'étape 1.</div>
+          <div class="lpp-foot">
+            <button type="button" class="btn btn-ghost" id="cm-page-preview" onclick="cmPagePreview()">Voir un aperçu</button>
+            <span class="lpp-hint">Contact fictif. Avec vos vrais contacts, la page est plus précise.</span>
+          </div>
+        </div>
 
         </div>
 
@@ -7093,7 +7111,6 @@ async function startGeneration() {
     formData.append('generate_mail1', doMail1);
     if (lpPageOn()) {
       formData.append('generate_page', '1');
-      formData.append('page_options', JSON.stringify(lpPageOptions()));
     }
     formData.append('messages_only', lpMsgMode() ? '1' : '0');
     if (lpMsgMode()) {
@@ -7683,7 +7700,6 @@ async function campDuplicate(id) {
   const ni = document.getElementById('campaign-name'); if (ni) ni.value = ((c.name || 'Campagne') + ' (copie)').slice(0, 120);
   const setChk = function(i, v) { const el = document.getElementById(i); if (el) el.checked = !!v; };
   setChk('chk-pdf', c.generate_pdf !== false); setChk('chk-page', !!c.generate_page);
-  if (c.generate_page) lpPageApply(c.page_options);
   try {
     const isMsg = typeof c.mode === 'string' && c.mode.indexOf('messages') === 0;
     if (isMsg) {
@@ -9320,7 +9336,7 @@ async function loadCharteSelector() {
 }
 
 function onCharteChange(val) {
-  try { setTimeout(lpAgendaSync, 0); setTimeout(lpFocusSync, 0); } catch (e) {}
+  try { setTimeout(lpAgendaSync, 0); setTimeout(lpFocusSync, 0); setTimeout(lpPagePanel, 0); } catch (e) {}
   // L'utilisateur a choisi manuellement — on verrouille ce choix
   window.selectedCharteId = val;
 
@@ -9558,6 +9574,7 @@ function openNewCharte() {
 }
 
 function openEditCharte(id, data) {
+  cmPendingBlocs = null;
   cmEditId = id; cmStep = 1; cmAiBlocs = null; cmAiReset(); cmTplReset(data.custom_template);
   cmColor1 = data.color_primary || '#1B2D6B';
   cmColor2 = data.color_accent  || '#E91E8C';
@@ -9603,7 +9620,8 @@ function cmRenderStep(step) {
   cmStep = step;
   try { cmInitBlocMoves(); cmMailVisibility(); } catch (e) {}
   if (step === 3 && !cmTplBusy) cmTplRender();   // reprend l'adresse du site saisie à l'étape 1
-  [1,2,3].forEach(i => {
+  if (step === 4) cmPageSync();
+  [1,2,3,4].forEach(i => {
     const s = document.getElementById('cm-step' + i);
     const n = document.getElementById('cm-snum' + i);
     const content = document.getElementById('cm-content' + i);
@@ -9618,7 +9636,7 @@ function cmRenderStep(step) {
     content.style.display = isActive ? 'block' : 'none';
   });
   document.getElementById('cm-btn-back').style.display = step > 1 ? '' : 'none';
-  document.getElementById('cm-btn-next').textContent = step === 3 ? 'Sauvegarder ✓' : 'Suivant →';
+  document.getElementById('cm-btn-next').textContent = step === 4 ? 'Sauvegarder ✓' : 'Suivant →';
 }
 
 function cmNextStep() {
@@ -9635,21 +9653,52 @@ function cmNextStep() {
       document.querySelectorAll('#cm-blocs-list .cm-bloc:not(.locked)').forEach(item => cmSetBlocState(item, cmAiBlocs.includes(item.dataset.bloc)));
       cmUpdateBlocsCount();
     } else if (!cmEditId) cmApplySecteurBlocs(cmSecteur);
-    else if (cmPendingBlocs && cmPendingBlocs.length) {
-      // Restaurer les blocs sauvegardés, dans leur ordre
-      cmOrderBlocs(cmPendingBlocs);
-      document.querySelectorAll('#cm-blocs-list .cm-bloc:not(.locked)').forEach(item => {
-        cmSetBlocState(item, cmPendingBlocs.includes(item.dataset.bloc));
-      });
-      cmUpdateBlocsCount();
-      cmPendingBlocs = null;
-    }
+    else cmApplyPendingBlocs();
     cmRenderStep(3);
+  } else if (cmStep === 3) {
+    cmRenderStep(4);
   } else {
     cmSaveCharte();
   }
 }
 function cmPrevStep() { if (cmStep > 1) cmRenderStep(cmStep - 1); }
+function cmApplyPendingBlocs() {   // blocs PDF enregistrés, remis dans leur ordre
+  if (!cmEditId || !cmPendingBlocs || !cmPendingBlocs.length) return;
+  cmOrderBlocs(cmPendingBlocs);
+  document.querySelectorAll('#cm-blocs-list .cm-bloc:not(.locked)').forEach(item => cmSetBlocState(item, cmPendingBlocs.includes(item.dataset.bloc)));
+  cmUpdateBlocsCount();
+  cmPendingBlocs = null;
+}
+
+// ── Étape 4 : landing page ──
+function cmPageSync() {
+  document.getElementById('cm-page-proofs').value = document.getElementById('cm-b-preuves').value;
+  document.getElementById('cm-page-proofs-box').style.display = document.querySelector('#cm-page-blocks [data-b=preuves]').checked ? '' : 'none';
+}
+function cmPageFill(p) {
+  p = p || {};
+  const b = Array.isArray(p.blocks) ? p.blocks : ['idees', 'offre', 'etapes', 'preuves'];
+  Array.prototype.forEach.call(document.querySelectorAll('#cm-page-blocks [data-b]'), function (i) { i.checked = b.indexOf(i.dataset.b) >= 0; });
+  document.getElementById('cm-page-interest').checked = p.interest !== false;
+  cmPageSync();
+}
+function cmPageRead() {
+  return { blocks: Array.prototype.map.call(document.querySelectorAll('#cm-page-blocks [data-b]:checked'), function (i) { return i.dataset.b; }),
+    interest: document.getElementById('cm-page-interest').checked };
+}
+async function cmPagePreview() {
+  const btn = document.getElementById('cm-page-preview'), v = id => document.getElementById(id).value.trim();
+  if (!v('cm-desc')) { showToast('Décrivez d\u2019abord votre offre à l\u2019étape 1', '#F59E0B'); return; }
+  btn.disabled = true; btn.textContent = 'Préparation (environ 30 s)…';
+  try {
+    const d = await apiCall('POST', '/api/campaigns/preview-page-draft', {
+      name: v('cm-name'), website: v('cm-website'), offer_description: v('cm-desc'), calendly_url: v('cm-calendly'),
+      color_primary: cmColor1, color_accent: cmColor2, sector: cmSecteur, writing_style: cmCurrentStyle, emoji_level: cmCurrentEmoji,
+      logo_base64: cmLogoBase64 || null, brief: cmBriefRead() }, true);
+    await lpShowPage(d, 'Aperçu avec un contact fictif');
+  } catch (e) { showToast(e.message, '#EF4444'); }
+  btn.disabled = false; btn.textContent = 'Voir un aperçu';
+}
 
 // ── Secteur ──
 function cmSelectSecteur(el) {
@@ -10066,6 +10115,7 @@ function cmBriefFill(b) {
   set('cm-b-diff', b.difference); set('cm-b-bans', (b.mots_interdits || []).join(', ')); set('cm-b-prefs', (b.mots_preferes || []).join(', '));
   [1, 2, 3].forEach(i => set('cm-b-ex' + i, (b.exemples || [])[i - 1]));
   cmApprises = (b.apprises || []).slice();
+  cmPageFill(b.page);
   const ce = document.getElementById('cm-b-controle'); if (ce) ce.checked = b.controle_envoi !== false;
   const ci = document.getElementById('cm-b-idees'); if (ci) ci.checked = b.idees !== false;
   const d = document.getElementById('cm-brief'); if (d) d.open = !!(b.cible || (b.preuves || []).length || (b.exemples || []).length);
@@ -10076,7 +10126,7 @@ function cmBriefRead() {
   const lines = t => t.split('\n').map(x => x.trim()).filter(Boolean);
   const csv = t => t.split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
   return { formule: v('cm-b-formule'), cible: v('cm-b-cible'), problemes: lines(v('cm-b-problemes')), preuves: lines(v('cm-b-preuves')), difference: v('cm-b-diff'),
-    mots_interdits: csv(v('cm-b-bans')), mots_preferes: csv(v('cm-b-prefs')), exemples: [v('cm-b-ex1'), v('cm-b-ex2'), v('cm-b-ex3')].filter(Boolean), apprises: cmApprises.slice(),
+    mots_interdits: csv(v('cm-b-bans')), mots_preferes: csv(v('cm-b-prefs')), exemples: [v('cm-b-ex1'), v('cm-b-ex2'), v('cm-b-ex3')].filter(Boolean), apprises: cmApprises.slice(), page: cmPageRead(),
     controle_envoi: !((document.getElementById('cm-b-controle') || {}).checked === false),
     idees: !((document.getElementById('cm-b-idees') || {}).checked === false) };
 }
@@ -10206,6 +10256,7 @@ setTimeout(lpFocusRender, 0);
 async function cmSaveCharte() {
   if (!authToken) return;
   const btn = document.getElementById('cm-btn-next');
+  cmApplyPendingBlocs();
   const blocs = Array.from(document.querySelectorAll('#cm-blocs-list .cm-bloc.active')).map(el => el.dataset.bloc).filter(b => b !== 'mail' || cmSecteur === 'prospection');
   const payload = {
     name:              document.getElementById('cm-name').value.trim(),
@@ -10235,7 +10286,7 @@ async function cmSaveCharte() {
     }
     closeCharteModal();
     loadChartes();
-    loadCharteSelector();
+    loadCharteSelector().then(function () { validateGenOptions(); });   // rappel de la landing page à jour
   } catch(e) {
     showToast('Erreur: ' + e.message, '#EF4444');
   } finally {
@@ -10469,23 +10520,15 @@ function validateGenOptions() {
 }
 
 function lpPageOn() { const c = document.getElementById('chk-page'); return !lpMsgMode() && !!(c && c.checked); }
-function lpPageOptions() {
-  return { blocks: Array.prototype.map.call(document.querySelectorAll('#page-panel [data-b]:checked'), function (i) { return i.dataset.b; }),
-    proofs: (document.getElementById('page-proofs') || { value: '' }).value, interest: (document.getElementById('page-interest') || { checked: true }).checked };
+function lpPageCharte() {
+  const sel = document.getElementById('charte-selector'), id = sel ? sel.value : '';
+  const list = window._chartesCache || [];
+  return list.find(function (c) { return String(c.id) === String(id); }) || list.find(function (c) { return c.is_default; }) || null;
 }
-function lpPageKey() { const s = document.getElementById('charte-selector'); return 'lp_page_opts_' + (s ? s.value : 'default'); }
-function lpPageSave() {
-  const o = lpPageOptions(), t = document.getElementById('page-proofs');
-  if (t) t.style.display = o.blocks.indexOf('preuves') >= 0 ? '' : 'none';
-  try { localStorage.setItem(lpPageKey(), JSON.stringify(o)); } catch (e) {}
-}
-function lpPageApply(o) {
-  o = o || {};
-  const b = Array.isArray(o.blocks) ? o.blocks : ['idees', 'offre', 'etapes'];
-  Array.prototype.forEach.call(document.querySelectorAll('#page-panel [data-b]'), function (i) { i.checked = b.indexOf(i.dataset.b) >= 0; });
-  const t = document.getElementById('page-proofs'); if (t) { t.value = o.proofs || ''; t.style.display = b.indexOf('preuves') >= 0 ? '' : 'none'; }
-  const n = document.getElementById('page-interest'); if (n) n.checked = o.interest !== false;
-  window.__lpPageKey = lpPageKey();
+function lpPageEdit() {
+  const c = lpPageCharte();
+  if (!c) { openNewCharte(); return; }
+  loadAndEditCharte(c.id).then(function () { cmRenderStep(4); });
 }
 function lpPagePanel() {
   const p = document.getElementById('page-panel'); if (!p) return;
@@ -10494,13 +10537,16 @@ function lpPagePanel() {
   if (pdfCard && pdfBox) pdfCard.style.borderColor = pdfBox.checked ? 'var(--border-active)' : 'var(--border)';
   const card = document.getElementById('opt-page'); if (card) card.style.borderColor = lpPageOn() ? 'var(--border-active)' : '';
   if (!lpPageOn()) return;
-  if (window.__lpPageKey !== lpPageKey()) {   // réglages mémorisés par charte
-    let o = null; try { o = JSON.parse(localStorage.getItem(lpPageKey()) || 'null'); } catch (e) {}
-    lpPageApply(o);
-  }
-  const h = document.getElementById('page-booking'), url = lpAgendaUrl();
-  if (h) h.innerHTML = url ? 'Bouton « Prendre rendez-vous » relié à : <b>' + escHtml(url) + '</b>'
-    : 'Aucun lien d\u2019agenda dans cette charte : ajoutez-le dans Mes chartes pour afficher « Prendre rendez-vous ».';
+  const c = lpPageCharte(), brief = (c && c.brief) || {}, page = brief.page || {};
+  const b = Array.isArray(page.blocks) ? page.blocks : ['idees', 'offre', 'etapes', 'preuves'];
+  const names = [];
+  if (b.indexOf('idees') >= 0) names.push('3 idées sur mesure');
+  if (b.indexOf('offre') >= 0) names.push('votre offre');
+  if (b.indexOf('etapes') >= 0) names.push('déroulé');
+  if (b.indexOf('preuves') >= 0 && (brief.preuves || []).length) names.push('références');
+  if (page.interest !== false) names.push('bouton « Ça m\u2019intéresse »');
+  if (c && c.calendly_url) names.push('prise de rendez-vous');
+  document.getElementById('page-summary').textContent = (c ? 'Charte « ' + (c.name || 'Charte') + ' » : accroche' : 'Accroche') + ' personnalisée' + (names.length ? ', ' + names.join(', ') : '') + '.';
 }
 function lpLoadLanding() {
   return new Promise(function (ok, ko) {
@@ -10540,7 +10586,7 @@ async function lpPreviewPage() {
   try {
     const fd = new FormData();
     let file = selectedCsvFile; try { file = await lpMappedFile(1); } catch (e) {}
-    fd.append('file', file); fd.append('page_options', JSON.stringify(lpPageOptions()));
+    fd.append('file', file);
     const sel = document.getElementById('charte-selector');
     if (sel && sel.value && sel.value !== 'default') fd.append('charte_id', sel.value);
     const r = await fetch(API_URL + '/api/campaigns/preview-page', { method: 'POST', headers: { 'Authorization': 'Bearer ' + authToken }, body: fd });
