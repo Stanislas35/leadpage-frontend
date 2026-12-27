@@ -4113,6 +4113,7 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
 .lpp-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:12px 0}
 .lpp-blocks label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer}
 .lpp-blocks i{display:block;font-style:normal;font-size:12px;color:var(--text3)}
+.lpp-site{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:12px 0}
 .lpp-link{border:0;background:none;padding:0;margin-top:4px;font:inherit;font-size:12px;color:#2B50FF;text-decoration:underline;cursor:pointer}
 @media (max-width:600px){.cm-stepb{padding:10px 4px!important;flex-direction:column;gap:4px!important;font-size:11px!important;text-align:center}}
 .lpp-check{display:flex;gap:9px;align-items:center;cursor:pointer}
@@ -5808,6 +5809,15 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
         <div id="cm-content4" style="display:none;font-size:13px;line-height:1.5">
           <b style="font-size:15px">La landing page de ce client</b>
           <div class="lpp-hint">Réglée une fois ici, utilisée à chaque campagne avec la case « Landing page personnalisée ». L'accroche et l'appel à l'action sont écrits pour chaque contact.</div>
+          <div class="lpp-site">
+            <label class="lpp-check"><input type="checkbox" id="cm-site-on" onchange="cmSiteSync()"><b>Reprendre le design de mon site</b></label>
+            <div class="lpp-hint">La page du contact reprend votre site (design, textes, photos, vidéos). Seuls le titre, l'accroche et les 3 idées changent d'un contact à l'autre.</div>
+            <div id="cm-site-box" style="display:none">
+              <input class="form-input" id="cm-site-url" placeholder="www.votre-site.fr" aria-label="Adresse de la page à reprendre" style="margin:10px 0 8px">
+              <label class="lpp-check" style="align-items:flex-start"><input type="checkbox" id="cm-site-consent" style="margin-top:3px"><span>Ce site est le mien, ou son propriétaire m'autorise à le reprendre.</span></label>
+              <div class="lpp-hint" id="cm-site-state"></div>
+            </div>
+          </div>
           <div class="lpp-blocks" id="cm-page-blocks">
             <label><input type="checkbox" data-b="idees" checked><span><b>3 idées sur mesure</b><i>Différentes pour chaque contact</i></span></label>
             <label><input type="checkbox" data-b="offre" checked><span><b>Votre offre</b><i>Trois points, communs à la campagne</i></span></label>
@@ -9557,7 +9567,7 @@ function cmAiApply() {
 
 // ── Ouvrir / fermer ──
 function openNewCharte() {
-  cmStep = 1; cmEditId = null; cmLogoBase64 = null; cmAiBlocs = null; cmAiReset(); cmTplReset(null); cmBriefFill(null);
+  cmStep = 1; cmEditId = null; cmLogoBase64 = null; cmAiBlocs = null; cmAiReset(); cmTplReset(null); cmBriefFill(null); cmSiteFill(null); cmSiteRefresh = false;
   cmColor1 = '#1B2D6B'; cmColor2 = '#E91E8C'; cmSecteur = 'prospection';
   document.getElementById('charte-modal-title').textContent = 'Nouvelle charte';
   document.getElementById('cm-name').value = '';
@@ -9586,7 +9596,7 @@ function openEditCharte(id, data) {
   document.getElementById('cm-website').value = data.website || '';
   document.getElementById('cm-desc').value    = data.offer_description || '';
   document.getElementById('cm-calendly').value = data.calendly_url || '';
-  cmBriefFill(data.brief);
+  cmBriefFill(data.brief); cmSiteFill(data.site_model); cmSiteRefresh = false;
   lpLoadClients().then(() => { const cs = document.getElementById('cm-client'); if (cs) cs.value = data.client_id || ''; });
   cmApplyColors(cmColor1, cmColor2);
   // Recharger l'aperçu logo si présent
@@ -9620,7 +9630,7 @@ function cmRenderStep(step) {
   cmStep = step;
   try { cmInitBlocMoves(); cmMailVisibility(); } catch (e) {}
   if (step === 3 && !cmTplBusy) cmTplRender();   // reprend l'adresse du site saisie à l'étape 1
-  if (step === 4) cmPageSync();
+  if (step === 4) { cmSiteSync(); cmPageSync(); }
   [1,2,3,4].forEach(i => {
     const s = document.getElementById('cm-step' + i);
     const n = document.getElementById('cm-snum' + i);
@@ -9673,7 +9683,8 @@ function cmApplyPendingBlocs() {   // blocs PDF enregistrés, remis dans leur or
 // ── Étape 4 : landing page ──
 function cmPageSync() {
   document.getElementById('cm-page-proofs').value = document.getElementById('cm-b-preuves').value;
-  document.getElementById('cm-page-proofs-box').style.display = document.querySelector('#cm-page-blocks [data-b=preuves]').checked ? '' : 'none';
+  const site = document.getElementById('cm-site-on').checked;
+  document.getElementById('cm-page-proofs-box').style.display = !site && document.querySelector('#cm-page-blocks [data-b=preuves]').checked ? '' : 'none';
 }
 function cmPageFill(p) {
   p = p || {};
@@ -9682,6 +9693,39 @@ function cmPageFill(p) {
   document.getElementById('cm-page-interest').checked = p.interest !== false;
   cmPageSync();
 }
+let cmSiteModel = null;   // site déjà repris pour la charte ouverte
+function cmSiteFill(model) {
+  cmSiteModel = model || null;
+  document.getElementById('cm-site-on').checked = !!cmSiteModel;
+  document.getElementById('cm-site-url').value = cmSiteModel ? cmSiteModel.url : '';
+  document.getElementById('cm-site-consent').checked = !!cmSiteModel;
+  cmSiteSync();
+}
+function cmSiteSync() {
+  const on = document.getElementById('cm-site-on').checked, url = document.getElementById('cm-site-url');
+  document.getElementById('cm-site-box').style.display = on ? '' : 'none';
+  if (on && !url.value) url.value = document.getElementById('cm-website').value.trim();
+  document.getElementById('cm-site-state').textContent = cmSiteModel && cmSiteModel.captured_at
+    ? 'Site repris le ' + new Date(cmSiteModel.captured_at).toLocaleDateString('fr-FR') + '. Changez l\u2019adresse, ou décochez puis recochez pour le reprendre à nouveau.' : '';
+  // le site contient déjà l'offre, le déroulé et les références
+  Array.prototype.forEach.call(document.querySelectorAll('#cm-page-blocks [data-b]'), function (i) {
+    if (i.dataset.b !== 'idees') i.closest('label').style.display = on ? 'none' : '';
+  });
+  if (on) document.getElementById('cm-page-proofs-box').style.display = 'none'; else cmPageSync();
+}
+async function cmSiteSave(id) {
+  const on = document.getElementById('cm-site-on').checked, url = document.getElementById('cm-site-url').value.trim();
+  if (!on && !cmSiteModel) return;
+  if (on && cmSiteModel && (url === cmSiteModel.url) && !cmSiteRefresh) return;
+  if (on && !url) return;
+  showToast(on ? 'Reprise de votre site en cours…' : 'Retrait du site repris…', '#2B50FF');
+  try {
+    await apiCall('PUT', '/api/chartes/' + id + '/site-model', { url: on ? url : '', consent: document.getElementById('cm-site-consent').checked }, true);
+    showToast(on ? 'Site repris pour vos landing pages' : 'Page standard rétablie');
+  } catch (e) { showToast('Site non repris : ' + e.message, '#EF4444'); }
+}
+let cmSiteRefresh = false;
+document.addEventListener('change', function (e) { if (e.target && e.target.id === 'cm-site-on' && !e.target.checked) cmSiteRefresh = true; });
 function cmPageRead() {
   return { blocks: Array.prototype.map.call(document.querySelectorAll('#cm-page-blocks [data-b]:checked'), function (i) { return i.dataset.b; }),
     interest: document.getElementById('cm-page-interest').checked };
@@ -9689,12 +9733,14 @@ function cmPageRead() {
 async function cmPagePreview() {
   const btn = document.getElementById('cm-page-preview'), v = id => document.getElementById(id).value.trim();
   if (!v('cm-desc')) { showToast('Décrivez d\u2019abord votre offre à l\u2019étape 1', '#F59E0B'); return; }
+  const site = document.getElementById('cm-site-on').checked;
+  if (site && !document.getElementById('cm-site-consent').checked) { showToast('Confirmez d\u2019abord que ce site peut être repris', '#F59E0B'); return; }
   btn.disabled = true; btn.textContent = 'Préparation (environ 30 s)…';
   try {
     const d = await apiCall('POST', '/api/campaigns/preview-page-draft', {
       name: v('cm-name'), website: v('cm-website'), offer_description: v('cm-desc'), calendly_url: v('cm-calendly'),
       color_primary: cmColor1, color_accent: cmColor2, sector: cmSecteur, writing_style: cmCurrentStyle, emoji_level: cmCurrentEmoji,
-      logo_base64: cmLogoBase64 || null, brief: cmBriefRead() }, true);
+      logo_base64: cmLogoBase64 || null, brief: cmBriefRead(), site_url: site ? v('cm-site-url') : '', site_consent: site }, true);
     await lpShowPage(d, 'Aperçu avec un contact fictif');
   } catch (e) { showToast(e.message, '#EF4444'); }
   btn.disabled = false; btn.textContent = 'Voir un aperçu';
@@ -10274,6 +10320,9 @@ setTimeout(lpFocusRender, 0);
 async function cmSaveCharte() {
   if (!authToken) return;
   const btn = document.getElementById('cm-btn-next');
+  if (document.getElementById('cm-site-on').checked && !document.getElementById('cm-site-consent').checked) {
+    showToast('Étape 4 : confirmez que ce site peut être repris, ou décochez la reprise', '#F59E0B'); return;
+  }
   cmApplyPendingBlocs();
   const blocs = Array.from(document.querySelectorAll('#cm-blocs-list .cm-bloc.active')).map(el => el.dataset.bloc).filter(b => b !== 'mail' || cmSecteur === 'prospection');
   const payload = {
@@ -10298,9 +10347,11 @@ async function cmSaveCharte() {
     if (cmEditId) {
       await apiCall('PUT', '/api/chartes/' + cmEditId, payload, true);
       showToast('Charte mise à jour !');
+      await cmSiteSave(cmEditId);
     } else {
-      await apiCall('POST', '/api/chartes/', payload, true);
+      const made = await apiCall('POST', '/api/chartes/', payload, true);
       showToast('Charte créée !');
+      if (made && made.id) await cmSiteSave(made.id);
     }
     closeCharteModal();
     loadChartes();
@@ -10564,6 +10615,10 @@ function lpPagePanel() {
   if (b.indexOf('preuves') >= 0 && (brief.preuves || []).length) names.push('références');
   if (page.interest !== false) names.push('bouton « Ça m\u2019intéresse »');
   if (c && c.calendly_url) names.push('prise de rendez-vous');
+  if (c && c.site_model) {
+    document.getElementById('page-summary').textContent = 'Charte « ' + (c.name || 'Charte') + ' » : reprise de votre site, avec titre et accroche personnalisés' + (b.indexOf('idees') >= 0 ? ' et 3 idées sur mesure' : '') + '.';
+    return;
+  }
   document.getElementById('page-summary').textContent = (c ? 'Charte « ' + (c.name || 'Charte') + ' » : accroche' : 'Accroche') + ' personnalisée' + (names.length ? ', ' + names.join(', ') : '') + '.';
 }
 function lpLoadLanding() {
@@ -10589,12 +10644,15 @@ async function lpShowPage(data, title) {
   o.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () {
     o.querySelectorAll('[data-w]').forEach(function (x) { x.classList.toggle('on', x === b); }); frame.style.maxWidth = b.dataset.w + 'px'; }; });
   document.body.appendChild(o);
-  window.LPLanding.render(frame, { page: data.page, logo: data.logo, pdfUrl: data.pdf_url || '', preview: true });
+  if (data.html) {
+    const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts allow-popups'); f.title = 'Aperçu de la page';
+    f.style.cssText = 'width:100%;height:100%;border:0;display:block'; f.srcdoc = data.html; frame.appendChild(f);
+  } else window.LPLanding.render(frame, { page: data.page, logo: data.logo, pdfUrl: data.pdf_url || '', preview: true });
 }
 async function lpViewPage(campaignId, resultId) {
   try {
     const d = await apiCall('GET', '/api/campaigns/' + campaignId + '/page/' + resultId, null, true);
-    await lpShowPage(d, 'Page de ' + ((d.page.to && (d.page.to.first + ' ' + d.page.to.company)) || 'ce contact'));
+    await lpShowPage(d, d.page && d.page.to ? 'Page de ' + d.page.to.first + ' ' + d.page.to.company : 'Page de ce contact');
   } catch (e) { showToast('Page indisponible : ' + e.message, '#EF4444'); }
 }
 async function lpPreviewPage() {
