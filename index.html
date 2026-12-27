@@ -8124,7 +8124,7 @@ function renderCampaignDetail() {
   const f = st.filter.trim().toLowerCase();
   const filtered = st.rows.filter(x => (!st.onlyFlag || String(x.raw.A_relire || '').trim()) && (!f || (Object.values(x.raw).join(' ') + ' ' + (x.r.company || '')).toLowerCase().includes(f)));
   const shown = filtered.slice(0, st.limit);
-  const baseCols = ['Prénom', 'Nom', 'Entreprise', 'Titre', 'Email', "Secteurs d'activité", 'Lieu'];
+  const baseCols = ['Prénom', 'Nom', 'Entreprise', 'Personnalisation', 'Titre', 'Email', "Secteurs d'activité", 'Lieu'];
   const cols = st.allCols ? st.colOrder : baseCols.filter(c => st.colOrder.includes(c) && st.rows.some(x => String(x.raw[c] || '').trim()));
   const btn = 'padding:7px 14px;font-size:12px';
   const isErr = x => String(x.r.status || '').startsWith('error');
