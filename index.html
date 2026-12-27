@@ -9754,11 +9754,41 @@ async function cmSiteSave(id) {
     return;
   }
   if (on && !url) return;
-  showToast(on ? 'Lecture de votre site en cours (1 à 2 minutes)…' : 'Retrait du site repris…', '#2B50FF');
+  if (!on) showToast('Retrait du site repris…', '#2B50FF');
   try {
-    await apiCall('PUT', '/api/chartes/' + id + '/site-model', { url: on ? url : '', consent: document.getElementById('cm-site-consent').checked }, true);
-    showToast(on ? 'Site repris. Rouvrez la charte à l\u2019étape 4 pour voir ce qui a été relevé.' : 'Page standard rétablie');
+    const d = await apiCall('PUT', '/api/chartes/' + id + '/site-model', { url: on ? url : '', consent: document.getElementById('cm-site-consent').checked, suivi: on }, true);
+    if (d && d.job_id) await cmSiteFollow(d.job_id);
+    else showToast(on ? 'Site repris. Rouvrez la charte à l\u2019étape 4 pour voir ce qui a été relevé.' : 'Page standard rétablie');
   } catch (e) { showToast('Site non repris : ' + e.message, '#EF4444'); }
+}
+// Avancement de l'analyse du site, affiché en bas d'écran jusqu'à la fin
+async function cmSiteFollow(job) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;width:min(440px,92vw);background:#fff;color:#111827;border:1px solid #E5E7EB;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.18);padding:16px 18px;font-size:14px';
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px;font-weight:600"><span></span><span></span></div>'
+    + '<div style="height:8px;border-radius:99px;background:#EEF0F6;margin:10px 0 8px;overflow:hidden"><div style="height:100%;width:0;background:#2B50FF;transition:width .5s"></div></div>'
+    + '<div style="color:#6B7280;font-size:12px">Analyse approfondie, faite une seule fois pour cette charte (quelques minutes). Laissez cet onglet ouvert.</div>';
+  document.body.appendChild(box);
+  const label = box.querySelector('span'), pct = box.querySelectorAll('span')[1], bar = box.children[1].firstChild;
+  let misses = 0;
+  try {
+    for (let i = 0; i < 400; i++) {
+      let s = null;
+      try { s = await apiCall('GET', '/api/chartes/site-model/job/' + job, null, true, true); misses = 0; }
+      catch (e) { if (++misses > 5) throw e; }
+      if (s) {
+        label.textContent = s.step || ''; pct.textContent = (s.pct || 0) + ' %'; bar.style.width = (s.pct || 0) + '%';
+        if (s.status === 'error') throw new Error(s.error || 'analyse interrompue');
+        if (s.status === 'done') {
+          const n = s.site_model && s.site_model.passages;
+          showToast(n != null ? 'Site analysé : ' + n + ' passages personnalisables.' : 'Site repris. Les passages seront repérés à la première campagne.');
+          return;
+        }
+      }
+      await new Promise(function (r) { setTimeout(r, 3000); });
+    }
+    throw new Error('analyse trop longue');
+  } finally { box.remove(); }
 }
 let cmSiteRefresh = false;
 document.addEventListener('change', function (e) { if (e.target && e.target.id === 'cm-site-on' && !e.target.checked) cmSiteRefresh = true; });
