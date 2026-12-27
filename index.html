@@ -9712,7 +9712,7 @@ function cmSiteSync() {
   document.getElementById('cm-site-box').style.display = on ? '' : 'none';
   if (on && !url.value) url.value = document.getElementById('cm-website').value.trim();
   document.getElementById('cm-site-state').textContent = cmSiteModel && cmSiteModel.captured_at
-    ? 'Site repris le ' + new Date(cmSiteModel.captured_at).toLocaleDateString('fr-FR') + (cmSiteModel.passages != null ? ', ' + cmSiteModel.passages + ' passages personnalisables repérés' : '') + '. Changez l\u2019adresse, ou décochez puis recochez pour le reprendre à nouveau.' : '';
+    ? 'Site repris le ' + new Date(cmSiteModel.captured_at).toLocaleDateString('fr-FR') + (cmSiteModel.passages != null ? ', ' + cmSiteModel.passages + ' passages personnalisables repérés' + (cmSiteModel.passages < 4 ? ' (très peu : votre site est mal lu, essayez une autre page)' : '') : '') + '. Changez l\u2019adresse, ou décochez puis recochez pour le reprendre à nouveau.' : '';
   cmKnowFill();
   // le site contient déjà l'offre, le déroulé et les références
   Array.prototype.forEach.call(document.querySelectorAll('#cm-page-blocks [data-b]'), function (i) {
@@ -9781,7 +9781,9 @@ async function cmSiteFollow(job) {
         if (s.status === 'error') throw new Error(s.error || 'analyse interrompue');
         if (s.status === 'done') {
           const n = s.site_model && s.site_model.passages;
-          showToast(n != null ? 'Site analysé : ' + n + ' passages personnalisables.' : 'Site repris. Les passages seront repérés à la première campagne.');
+          showToast(n == null ? 'Site repris. Les passages seront repérés à la première campagne.'
+            : n < 4 ? 'Attention : seulement ' + n + ' passage(s) personnalisable(s). Votre site est mal lu, vérifiez l\u2019adresse ou indiquez une page avec plus de texte.'
+            : 'Site analysé : ' + n + ' passages personnalisables.');
           return;
         }
       }
