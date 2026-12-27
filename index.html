@@ -5816,6 +5816,8 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
               <input class="form-input" id="cm-site-url" placeholder="www.votre-site.fr" aria-label="Adresse de la page à reprendre" style="margin:10px 0 8px">
               <label class="lpp-check" style="align-items:flex-start"><input type="checkbox" id="cm-site-consent" style="margin-top:3px"><span>Ce site est le mien, ou son propriétaire m'autorise à le reprendre.</span></label>
               <div class="lpp-hint" id="cm-site-state"></div>
+              <div class="lpp-hint">La première reprise prend 1 à 2 minutes : l'IA lit aussi vos pages clients, cas et réalisations.</div>
+              <div id="cm-site-know"></div>
             </div>
           </div>
           <div class="lpp-blocks" id="cm-page-blocks">
@@ -8447,7 +8449,7 @@ async function apiCall(method, path, body = null, auth = false, quiet = false) {
   let lastErr;
   for (let attempt = 0; attempt < maxTry; attempt++) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 45000);
+    const timer = setTimeout(() => ctrl.abort(), /site-model$|preview-page-draft/.test(path) ? 170000 : 45000);   // lecture du site : 1 à 2 minutes
     try {
       if (attempt > 0) showServerWaking(true);
       const res = await fetch(API_URL + path, Object.assign({ signal: ctrl.signal }, opts));
@@ -9707,21 +9709,51 @@ function cmSiteSync() {
   if (on && !url.value) url.value = document.getElementById('cm-website').value.trim();
   document.getElementById('cm-site-state').textContent = cmSiteModel && cmSiteModel.captured_at
     ? 'Site repris le ' + new Date(cmSiteModel.captured_at).toLocaleDateString('fr-FR') + '. Changez l\u2019adresse, ou décochez puis recochez pour le reprendre à nouveau.' : '';
+  cmKnowFill();
   // le site contient déjà l'offre, le déroulé et les références
   Array.prototype.forEach.call(document.querySelectorAll('#cm-page-blocks [data-b]'), function (i) {
     if (i.dataset.b !== 'idees') i.closest('label').style.display = on ? 'none' : '';
   });
   if (on) document.getElementById('cm-page-proofs-box').style.display = 'none'; else cmPageSync();
 }
+// Ce que l'IA a relevé sur le site : le client décoche ce qu'il ne veut pas voir cité
+function cmKnowFill() {
+  const box = document.getElementById('cm-site-know'), k = cmSiteModel && cmSiteModel.knowledge;
+  const items = (k && k.items) || [];
+  if (box.dataset.for === JSON.stringify(items)) return;   // garde les cases cochées en changeant d'étape
+  box.dataset.for = JSON.stringify(items); box.textContent = '';
+  if (!cmSiteModel) return;
+  const head = document.createElement('div'); head.className = 'lpp-hint';
+  head.textContent = items.length ? 'Relevé sur votre site et utilisé selon le profil de chaque contact. Décochez ce qu\u2019il ne faut pas citer.'
+    : 'Aucun exemple ni client relevé sur ce site.';
+  box.appendChild(head);
+  if (!items.length) return;
+  const list = document.createElement('div'); list.style.cssText = 'max-height:190px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-top:6px';
+  const names = { exemple: 'Exemple', usage: 'Cas d\u2019usage', client: 'Client' };
+  items.forEach(function (i) {
+    const l = document.createElement('label'); l.className = 'lpp-check'; l.style.cssText = 'align-items:flex-start;margin:4px 0';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !i.off; c.dataset.k = i.id; c.style.marginTop = '3px';
+    const t = document.createElement('span'); t.textContent = (names[i.type] || '') + ' : ' + i.titre + (i.detail ? ' (' + i.detail + (i.resultat ? ' ; ' + i.resultat : '') + ')' : '');
+    l.appendChild(c); l.appendChild(t); list.appendChild(l);
+  });
+  box.appendChild(list);
+}
+function cmKnowOff() {
+  return Array.prototype.map.call(document.querySelectorAll('#cm-site-know [data-k]:not(:checked)'), function (c) { return c.dataset.k; });
+}
 async function cmSiteSave(id) {
   const on = document.getElementById('cm-site-on').checked, url = document.getElementById('cm-site-url').value.trim();
   if (!on && !cmSiteModel) return;
-  if (on && cmSiteModel && (url === cmSiteModel.url) && !cmSiteRefresh) return;
+  if (on && cmSiteModel && (url === cmSiteModel.url) && cmSiteModel.knowledge && !cmSiteRefresh) {
+    const before = cmSiteModel.knowledge.items.filter(function (i) { return i.off; }).map(function (i) { return i.id; });
+    if (before.join() !== cmKnowOff().join()) await apiCall('PUT', '/api/chartes/' + id + '/site-model/knowledge', { off: cmKnowOff() }, true);
+    return;
+  }
   if (on && !url) return;
-  showToast(on ? 'Reprise de votre site en cours…' : 'Retrait du site repris…', '#2B50FF');
+  showToast(on ? 'Lecture de votre site en cours (1 à 2 minutes)…' : 'Retrait du site repris…', '#2B50FF');
   try {
     await apiCall('PUT', '/api/chartes/' + id + '/site-model', { url: on ? url : '', consent: document.getElementById('cm-site-consent').checked }, true);
-    showToast(on ? 'Site repris pour vos landing pages' : 'Page standard rétablie');
+    showToast(on ? 'Site repris. Rouvrez la charte à l\u2019étape 4 pour voir ce qui a été relevé.' : 'Page standard rétablie');
   } catch (e) { showToast('Site non repris : ' + e.message, '#EF4444'); }
 }
 let cmSiteRefresh = false;
