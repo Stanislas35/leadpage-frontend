@@ -8451,7 +8451,7 @@ async function apiCall(method, path, body = null, auth = false, quiet = false) {
   let lastErr;
   for (let attempt = 0; attempt < maxTry; attempt++) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), /site-model$|preview-page-draft/.test(path) ? 170000 : 45000);   // lecture du site : 1 à 2 minutes
+    const timer = setTimeout(() => ctrl.abort(), /preview-page-draft/.test(path) ? 170000 : /site-model$/.test(path) ? 600000 : 45000);   // lecture du site : 1 à 2 minutes
     try {
       if (attempt > 0) showServerWaking(true);
       const res = await fetch(API_URL + path, Object.assign({ signal: ctrl.signal }, opts));
@@ -9712,7 +9712,7 @@ function cmSiteSync() {
   document.getElementById('cm-site-box').style.display = on ? '' : 'none';
   if (on && !url.value) url.value = document.getElementById('cm-website').value.trim();
   document.getElementById('cm-site-state').textContent = cmSiteModel && cmSiteModel.captured_at
-    ? 'Site repris le ' + new Date(cmSiteModel.captured_at).toLocaleDateString('fr-FR') + '. Changez l\u2019adresse, ou décochez puis recochez pour le reprendre à nouveau.' : '';
+    ? 'Site repris le ' + new Date(cmSiteModel.captured_at).toLocaleDateString('fr-FR') + (cmSiteModel.passages != null ? ', ' + cmSiteModel.passages + ' passages personnalisables repérés' : '') + '. Changez l\u2019adresse, ou décochez puis recochez pour le reprendre à nouveau.' : '';
   cmKnowFill();
   // le site contient déjà l'offre, le déroulé et les références
   Array.prototype.forEach.call(document.querySelectorAll('#cm-page-blocks [data-b]'), function (i) {
