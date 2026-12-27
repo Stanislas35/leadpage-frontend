@@ -9972,7 +9972,8 @@ function renderCartesGrid(chartes) {
         return '<div style="display:flex;gap:12px;font-size:11px;color:var(--text2);margin-bottom:12px;flex-wrap:wrap"><span><b style="color:var(--text)">' + st.campaigns + '</b> campagne' + (st.campaigns > 1 ? 's' : '') + '</span><span><b style="color:var(--text)">' + st.pdfs + '</b> PDF</span><span><b style="color:var(--text)">' + (rate == null ? '—' : rate + ' %') + '</b> consultés</span>'
           + (st.last_used ? '<span>dernière : ' + new Date(st.last_used).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) + '</span>' : '') + '</div>'; })() +
       '<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn btn-primary" style="font-size:11px;padding:5px 10px;flex:1" onclick="event.stopPropagation();campStartWithCharte(&quot;' + editId + '&quot;)">Lancer une campagne</button>' +
-        '<button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" title="Dupliquer cette charte" onclick="event.stopPropagation();duplicateCharte(&quot;' + editId + '&quot;)">Dupliquer</button></div>' +
+        '<button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" title="Dupliquer cette charte" onclick="event.stopPropagation();duplicateCharte(&quot;' + editId + '&quot;)">Dupliquer</button>' +
+        '<button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:#EF4444" title="Supprimer cette charte" onclick="event.stopPropagation();deleteCharte(&quot;' + editId + '&quot;)">Supprimer</button></div>' +
       '<div style="display:flex;gap:6px">' +
         '<button class="btn btn-ghost" style="font-size:11px;padding:4px 10px;flex:1" onclick="event.stopPropagation();loadAndEditCharte(&quot;' + editId + '&quot;)">Modifier</button>' +
         (!ch.is_default ? '<button class="btn btn-ghost" style="font-size:11px;padding:4px 10px;flex:1" onclick="event.stopPropagation();setDefaultCharte(&quot;' + editId + '&quot;)">Activer</button>' : '') +
@@ -9980,6 +9981,23 @@ function renderCartesGrid(chartes) {
     grid.appendChild(card);
   });
   grid.appendChild(createAddCharteCard());
+}
+
+async function deleteCharte(id) {
+  const ch = (lpChartes || []).find(c => c.id === id); if (!ch) return;
+  const others = lpChartes.filter(c => c.id !== id);
+  let text = 'Cette action est définitive. Vos campagnes, PDF et pages déjà générés sont conservés.';
+  if (ch.is_default && others.length) text += ' «\u00a0' + (others[0].name || 'Charte') + '\u00a0» deviendra la charte active.';
+  if (!others.length) text += ' C\u2019est votre seule charte : il faudra en créer une pour personnaliser vos prochaines campagnes.';
+  const ok = await lpDialog({ title: 'Supprimer la charte «\u00a0' + (ch.name || 'Charte') + '\u00a0»\u00a0?', text: text, confirmText: 'Supprimer', danger: true });
+  if (!ok) return;
+  try {
+    await apiCall('DELETE', '/api/chartes/' + id, null, true);
+    if (window.selectedCharteId === id) window.selectedCharteId = null;
+    if (!others.length) window._chartesCache = [];
+    showToast('Charte supprimée');
+    loadChartes(); loadCharteSelector().then(function () { validateGenOptions(); });
+  } catch (e) { showToast(e.message, '#EF4444'); }
 }
 
 async function duplicateCharte(id) {
