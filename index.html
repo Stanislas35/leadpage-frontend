@@ -4106,6 +4106,27 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
   table.pgcmp{font-size:12px}
   table.pgcmp th,table.pgcmp td{padding:8px 5px!important;letter-spacing:0!important;overflow-wrap:anywhere}
 }
+
+/* ── Landing page : réglages et aperçu ── */
+.lpp-panel{border:1px solid var(--border);border-radius:12px;padding:16px;margin:-4px 0 14px;font-size:13px;line-height:1.5}
+.lpp-hint{color:var(--text3);font-size:12px;margin-top:4px}
+.lpp-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:12px 0}
+.lpp-blocks label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer}
+.lpp-blocks i{display:block;font-style:normal;font-size:12px;color:var(--text3)}
+.lpp-panel textarea{margin:0 0 10px;font-size:13px}
+.lpp-check{display:flex;gap:9px;align-items:center;cursor:pointer}
+.lpp-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.lpp-modal{position:fixed;inset:0;z-index:10001;background:rgba(10,11,13,.65);display:flex;align-items:center;justify-content:center;padding:16px}
+.lpp-win{background:var(--bg2);border-radius:14px;width:min(1020px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden}
+.lpp-head{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.lpp-head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpp-tabs button{border:1px solid var(--border);background:none;color:var(--text2);padding:5px 12px;font-size:12px;cursor:pointer}
+.lpp-tabs button:first-child{border-radius:8px 0 0 8px}.lpp-tabs button:last-child{border-radius:0 8px 8px 0}
+.lpp-tabs button.on{background:#2B50FF;border-color:#2B50FF;color:#fff}
+.lpp-x{border:0;background:none;font-size:24px;line-height:1;color:var(--text2);cursor:pointer;padding:0 6px}
+.lpp-stage{flex:1;min-height:0;background:#E5E7EB;padding:14px;display:flex;justify-content:center}
+.lpp-frame{width:100%;height:100%;overflow:auto;background:#fff;border-radius:14px}
+@media (max-width:760px){.lpp-modal{padding:0}.lpp-win{height:100%;border-radius:0}.lpp-tabs{display:none}.lpp-stage{padding:0}.lpp-frame{border-radius:0}}
 </style>
 <link rel="stylesheet" href="assets/fx.css"><link rel="stylesheet" href="assets/demo.css">
 </head>
@@ -4332,7 +4353,7 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
         </div>
         <div class="lp-step-content">
           <h3>Récupérez le fichier enrichi</h3>
-          <p>Votre CSV d'origine, avec deux colonnes ajoutées : <code>pdf_url</code> (lien unique par contact) et <code>mail1_corps</code> (texte du mail). Prêt à importer dans votre plateforme d'envoi.</p>
+          <p>Votre CSV d'origine, avec une colonne ajoutée : <code>pdf_url</code>, le lien unique de chaque contact. Prêt à importer dans votre plateforme d'envoi.</p>
           <div class="lp-step-tag">Un lien unique par contact</div>
         </div>
       </div>
@@ -4723,7 +4744,7 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
       </div>
       <div class="lp-faq-item lp-reveal" onclick="toggleFaq(this)">
         <div class="lp-faq-q">Comment utiliser le fichier dans votre plateforme d'envoi ? <span class="lp-faq-arrow">+</span></div>
-        <div class="lp-faq-a">Importez le CSV enrichi dans votre plateforme, puis insérez la variable <code>{{pdf_url}}</code> dans votre mail. La colonne <code>mail1_corps</code> contient le texte d'accompagnement si vous l'avez demandé.</div>
+        <div class="lp-faq-a">Importez le CSV enrichi dans votre plateforme, puis insérez la variable <code>{{pdf_url}}</code> dans votre mail. Si vous avez choisi la landing page, la variable s'appelle <code>{{page_url}}</code>.</div>
       </div>
       <div class="lp-faq-item lp-reveal" onclick="toggleFaq(this)">
         <div class="lp-faq-q">Puis-je utiliser mon logo, mes couleurs et mon ton ? <span class="lp-faq-arrow">+</span></div>
@@ -5112,7 +5133,7 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <input type="text" id="campaign-name" class="form-input" placeholder="Nom de la campagne..." style="width:200px;margin:0">
           <button class="btn btn-primary" onclick="startGeneration()">
-            Générer les PDFs
+            Lancer la génération
           </button>
         </div>
       </div>
@@ -5286,15 +5307,33 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
             </label>
             <p>PDF 2 pages avec logo prospect, accroche IA et lien de tracking unique</p>
           </div>
-          <div class="gen-option" id="opt-mail">
+          <div class="gen-option" id="opt-page">
             <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-              <input type="checkbox" id="chk-mail" onchange="validateGenOptions()">
-              <span style="font-weight:700">✉ Mail d'accroche (mail 1)</span>
+              <input type="checkbox" id="chk-page" onchange="validateGenOptions()">
+              <span style="font-weight:700">Landing page personnalisée</span>
             </label>
-            <p>Email personnalisé prêt à coller dans votre plateforme d'envoi — inclus dans le CSV</p>
+            <p>Une page web par contact, aux couleurs de votre charte, lisible sur téléphone, avec rendez-vous et bouton « Ça m'intéresse »</p>
           </div>
         </div>
-        <div id="gen-opt-error" style="display:none;color:#EF4444;font-size:12px;margin-top:-12px;margin-bottom:8px">⚠ Sélectionnez au moins une option (ou un message du parcours)</div>
+        <!-- RÉGLAGES DE LA LANDING PAGE -->
+        <div id="page-panel" class="lpp-panel" style="display:none">
+          <b>Votre landing page</b>
+          <div class="lpp-hint">L'accroche et l'appel à l'action sont écrits pour chaque contact. Choisissez les blocs à afficher.</div>
+          <div class="lpp-blocks">
+            <label><input type="checkbox" data-b="idees" checked onchange="lpPageSave()"><span><b>3 idées sur mesure</b><i>Différentes pour chaque contact</i></span></label>
+            <label><input type="checkbox" data-b="offre" checked onchange="lpPageSave()"><span><b>Votre offre</b><i>Trois points, communs à la campagne</i></span></label>
+            <label><input type="checkbox" data-b="etapes" checked onchange="lpPageSave()"><span><b>Déroulé</b><i>Trois étapes, communes à la campagne</i></span></label>
+            <label><input type="checkbox" data-b="preuves" onchange="lpPageSave()"><span><b>Vos références</b><i>Recopiées telles quelles, jamais inventées</i></span></label>
+          </div>
+          <textarea id="page-proofs" class="form-input" rows="3" maxlength="800" style="display:none" placeholder="Une référence réelle par ligne (5 au plus). Exemple : Refonte du site de la société X en 2025" oninput="lpPageSave()"></textarea>
+          <label class="lpp-check"><input type="checkbox" id="page-interest" checked onchange="lpPageSave()"> Bouton « Ça m'intéresse » (le contact se signale en un clic)</label>
+          <div id="page-booking" class="lpp-hint"></div>
+          <div class="lpp-foot">
+            <button type="button" class="btn btn-ghost" id="page-preview-btn" onclick="lpPreviewPage()">Voir un aperçu gratuit</button>
+            <span class="lpp-hint">Généré sur le premier contact de votre fichier, sans débiter de crédit.</span>
+          </div>
+        </div>
+        <div id="gen-opt-error" style="display:none;color:#EF4444;font-size:12px;margin-top:-12px;margin-bottom:8px">⚠ Cochez le PDF, la landing page, ou les deux</div>
 
         <!-- CHARTE SELECTOR -->
         <div style="margin-top:12px">
@@ -6920,7 +6959,7 @@ function updateMappingStatus() {
 function confirmMapping() {
   try { localStorage.setItem('lp_mapping', JSON.stringify(currentMapping)); } catch(e) {}
   closeMappingModal();
-  showToast('Mapping confirmé — cliquez sur Générer les PDFs', '#22C55E');
+  showToast('Colonnes confirmées, vous pouvez lancer la génération', '#22C55E');
 }
 
 function handleFileSelect(input) {
@@ -7049,9 +7088,13 @@ async function startGeneration() {
     formData.append('file', fileToSend);
     formData.append('name', campaignName);
     const doPdf   = document.getElementById('chk-pdf')   ? (document.getElementById('chk-pdf').checked   ? '1' : '0') : '1';
-    const doMail1 = document.getElementById('chk-mail')  ? (document.getElementById('chk-mail').checked  ? '1' : '0') : '0';
+    const doMail1 = '0';   // option « mail d'accroche » retirée au profit de la landing page
     formData.append('generate_pdf',   doPdf);
     formData.append('generate_mail1', doMail1);
+    if (lpPageOn()) {
+      formData.append('generate_page', '1');
+      formData.append('page_options', JSON.stringify(lpPageOptions()));
+    }
     formData.append('messages_only', lpMsgMode() ? '1' : '0');
     if (lpMsgMode()) {
       formData.append('msg_steps', lpMsgSteps().join(','));
@@ -7105,7 +7148,7 @@ async function startGeneration() {
         const pct = isDone ? 100 : Math.max(10, Math.min(95, prog.percent));
         document.getElementById('progressBar').style.width = pct + '%'; document.getElementById('progressPct').textContent = pct + '%';
         (function(){
-          const genLabel = lpMsgMode() ? 'séquences' : ((document.getElementById('chk-pdf') && document.getElementById('chk-pdf').checked) ? 'PDFs' : 'Mails');
+          const genLabel = lpMsgMode() ? 'séquences' : (lpPageOn() ? 'pages' : 'PDFs');
           document.getElementById('progressText').textContent = prog.processed + ' / ' + prog.total + ' ' + genLabel + ' générés' + (prog.processed ? '' : ' · préparation du contenu en cours...');
         })();
 
@@ -7153,7 +7196,7 @@ async function startGeneration() {
           document.getElementById('progressBar').style.width = '100%';
           document.getElementById('progressPct').textContent = '100%';
           (function(){
-            const genLabel2 = lpMsgMode() ? 'séquences' : ((document.getElementById('chk-pdf') && document.getElementById('chk-pdf').checked) ? 'PDFs' : 'Mails');
+            const genLabel2 = lpMsgMode() ? 'séquences' : (lpPageOn() ? 'pages' : 'PDFs');
             document.getElementById('progressText').textContent = prog.total + ' / ' + prog.total + ' ' + genLabel2 + ' traités';
           })();
           document.getElementById('progressTime').textContent = 'Terminé en ' + elapsed + 's';
@@ -7175,7 +7218,7 @@ async function startGeneration() {
                   const hasMail = ok && ((r.mail1_corps && r.mail1_corps.trim()) || cdMsgs(r));
                   tr.innerHTML = '<td>'+escHtml(r.first_name)+' '+escHtml(r.last_name)+'</td>'
                     +'<td>'+escHtml(r.company)+'</td>'
-                    +'<td>'+(ok ? '<a class="pdf-link" href="'+r.tracking_url+'" target="_blank">Voir le PDF</a>' : '<span style="color:#EF4444;font-size:12px">'+r.status+'</span>')+'</td>'
+                    +'<td>'+(ok ? (r.has_page ? '<button type="button" class="btn btn-ghost" style="padding:3px 9px;font-size:11px" onclick="lpViewPage(\''+campaignId+'\',\''+r.id+'\')">Voir la page</button>' : '<a class="pdf-link" href="'+r.dropbox_url+'" target="_blank" rel="noopener">Voir le PDF</a>') : '<span style="color:#EF4444;font-size:12px">'+r.status+'</span>')+'</td>'
                     +'<td style="white-space:nowrap">'+(ok ? '<span class="badge-ok">✓ Généré</span>' : '<span style="color:#EF4444;font-size:12px;font-weight:600">✗ Erreur</span>')
                     +(hasMail ? ' <button onclick="toggleMail(\''+mailId+'\')" style="margin-left:6px;padding:2px 8px;font-size:10px;border:1px solid var(--border-active);border-radius:6px;background:none;color:var(--pink);cursor:pointer">✉ Voir</button>' : '')+'</td>';
                   tbody.appendChild(tr);
@@ -7202,15 +7245,20 @@ async function startGeneration() {
           document.getElementById('statusBadge').className = 'status-badge ' + (allFailed ? 'error' : 'done');
           document.getElementById('statusBadge').innerHTML = '<div class="status-dot"></div> ' + (allFailed ? 'Erreur' : 'Terminé');
 
+          const docs = lpPageOn() ? (okCount > 1 ? ' pages' : ' page') : (okCount > 1 ? ' PDFs' : ' PDF');
+          const ready = lpPageOn() ? (okCount > 1 ? ' générées' : ' générée') : (okCount > 1 ? ' générés' : ' généré');
+          const head = document.querySelector('#resultsCard .results-header h2');
+          if (head) head.textContent = okCount + docs + ready + (failCount ? ', ' + failCount + ' en erreur' : ' avec succès');
+
           if (allFailed) {
-            addLog('⚠️ Échec de l\'envoi du PDF, réessayez', 'error');
-            showToast('Erreur d\'envoi du PDF — réessayez', '#EF4444');
+            addLog('⚠️ La génération a échoué, réessayez', 'error');
+            showToast('La génération a échoué, réessayez', '#EF4444');
           } else if (hasErrors) {
-            addLog('' + okCount + ' PDFs générés · ⚠️ ' + failCount + ' erreurs', 'ok');
-            showToast(okCount + ' PDFs générés (' + failCount + ' erreurs)', '#F59E0B');
+            addLog(okCount + docs + ready + ' · ⚠️ ' + failCount + ' erreurs', 'ok');
+            showToast(okCount + docs + ready + ' (' + failCount + ' erreurs)', '#F59E0B');
           } else {
-            addLog('Pipeline terminé : ' + okCount + ' PDFs générés', 'ok');
-            showToast('Génération terminée : ' + okCount + ' PDFs prêts !', '#22C55E');
+            addLog('Terminé : ' + okCount + docs + ready, 'ok');
+            showToast('Génération terminée : ' + okCount + docs + ready + ' !', '#22C55E');
             setTimeout(() => { showDashSection('campaigns'); loadCampaigns(); }, 2500);
           }
 
@@ -7634,7 +7682,8 @@ async function campDuplicate(id) {
   try { if (typeof resetGeneration === 'function') resetGeneration(); } catch (e) {}
   const ni = document.getElementById('campaign-name'); if (ni) ni.value = ((c.name || 'Campagne') + ' (copie)').slice(0, 120);
   const setChk = function(i, v) { const el = document.getElementById(i); if (el) el.checked = !!v; };
-  setChk('chk-pdf', c.generate_pdf !== false); setChk('chk-mail', !!c.generate_mail1);
+  setChk('chk-pdf', c.generate_pdf !== false); setChk('chk-page', !!c.generate_page);
+  if (c.generate_page) lpPageApply(c.page_options);
   try {
     const isMsg = typeof c.mode === 'string' && c.mode.indexOf('messages') === 0;
     if (isMsg) {
@@ -7755,7 +7804,7 @@ function renderCampaignList() {
       + '</span>';
     const tags = (showGroupTags && camp.client_id && lpClientName(camp.client_id) ? '<span class="lpx-client-tag">' + escHtml(lpClientName(camp.client_id)) + '</span> ' : '')
       + (showGroupTags === 'client' && camp.charte_id && lpCharteOf(camp.charte_id) ? '<span class="lpx-tag">' + escHtml(lpCharteOf(camp.charte_id).name || 'Charte') + '</span> ' : '')
-      + ((typeof camp.mode === 'string' && camp.mode.indexOf('messages') === 0) ? '<span class="lpx-tag" style="background:#E4332E;color:#fff">LeadMessage</span> ' : (camp.generate_mail1 ? '<span class="lpx-tag">Mail</span> ' : ''))
+      + ((typeof camp.mode === 'string' && camp.mode.indexOf('messages') === 0) ? '<span class="lpx-tag" style="background:#E4332E;color:#fff">LeadMessage</span> ' : (camp.generate_page ? '<span class="lpx-tag">Landing page</span> ' : (camp.generate_mail1 ? '<span class="lpx-tag">Mail</span> ' : '')))
       + (f ? '<span class="lpx-tag folder" onclick="campState.folder=' + JSON.stringify(f).replace(/"/g, '&quot;') + ';renderCampaignList()" title="Ouvrir le dossier">' + escHtml(f) + '</span>' : '');
     return '<tr class="row' + (campState.sel[id] ? ' selected' : '') + '" draggable="true" ondragstart="campDragStart(event,\'' + id + '\')" ondragend="lpDragEnd()" onclick="campCardClick(event, \'' + id + '\')">'
       + '<td style="width:30px"><input type="checkbox" class="lpx-check" ' + (campState.sel[id] ? 'checked' : '') + ' onchange="campToggleSel(\'' + id + '\', this.checked);this.closest(\'tr\').classList.toggle(\'selected\', this.checked)" aria-label="Sélectionner"></td>'
@@ -7903,18 +7952,18 @@ function renderStatsPage(d) {
   const fb = statsFilterBar();
   if (!t.campaigns) {
     const filtered = statsState.client || statsState.charte || statsState.days;
-    root.innerHTML = fb + (filtered ? '<div class="empty-state"><h3>Aucune campagne pour ces filtres</h3><p>Élargissez la période ou changez de client ou de charte.</p></div>' : '<div class="empty-state"><h3>Pas encore de statistiques</h3><p>Lancez une campagne : les contacts traités, les mails générés et les clics sur vos liens PDF apparaîtront ici.</p>'
+    root.innerHTML = fb + (filtered ? '<div class="empty-state"><h3>Aucune campagne pour ces filtres</h3><p>Élargissez la période ou changez de client ou de charte.</p></div>' : '<div class="empty-state"><h3>Pas encore de statistiques</h3><p>Lancez une campagne : les contacts traités, les mails générés et les clics sur vos liens apparaîtront ici.</p>'
       + '<button class="btn btn-primary" onclick="showDashSection(\'generate\', document.querySelector(\'.sidebar-item\'))">Lancer une campagne</button></div>');
     return;
   }
   const kpi = function(label, val, sub) { return '<div class="lpx-kpi"><div class="l">' + label + '</div><div class="v">' + val + '</div><div class="s">' + sub + '</div></div>'; };
   let html = fb + '<div class="lpx-kpis">'
     + kpi('Campagnes', nf(t.campaigns), nf(t.contacts) + ' contacts importés')
-    + kpi('PDF générés', nf(t.ok), t.errors ? nf(t.errors) + ' en erreur' : 'aucune erreur')
-    + kpi('Mails rédigés', nf(t.mails), 'mails de prospection personnalisés')
+    + kpi('Contacts générés', nf(t.ok), t.errors ? nf(t.errors) + ' en erreur' : 'aucune erreur')
+    + (t.mails ? kpi('Mails rédigés', nf(t.mails), 'mails de prospection personnalisés') : '')
     + kpi('Prospects ayant cliqué', nf(t.clicked), nf(t.clicks) + ' clic' + (t.clicks > 1 ? 's' : '') + ' au total')
-    + kpi('Taux de consultation', t.ok ? t.click_rate + ' %' : '—', 'prospects ayant ouvert leur PDF')
-    + (t.read != null ? kpi('Lectures confirmées', nf(t.read), (t.ok ? Math.round(t.read / t.ok * 100) : 0) + ' % des PDF · lu en moyenne ' + (t.read ? lpFmtSecs(Math.round(t.read_secs / t.read)) : '—') + (t.cta ? ' · ' + nf(t.cta) + ' lien' + (t.cta > 1 ? 's' : '') + ' cliqué' + (t.cta > 1 ? 's' : '') : '')) : '')
+    + kpi('Taux de consultation', t.ok ? t.click_rate + ' %' : '—', 'prospects ayant ouvert leur lien')
+    + (t.read != null ? kpi('Lectures confirmées', nf(t.read), (t.ok ? Math.round(t.read / t.ok * 100) : 0) + ' % des contacts · lu en moyenne ' + (t.read ? lpFmtSecs(Math.round(t.read_secs / t.read)) : '—') + (t.cta ? ' · ' + nf(t.cta) + ' lien' + (t.cta > 1 ? 's' : '') + ' cliqué' + (t.cta > 1 ? 's' : '') : '')) : '')
     + '</div>';
 
   // Clics par jour
@@ -8048,7 +8097,7 @@ function renderCampaignDetail() {
   const filtered = st.rows.filter(x => (!st.onlyFlag || String(x.raw.A_relire || '').trim()) && (!f || (Object.values(x.raw).join(' ') + ' ' + (x.r.company || '')).toLowerCase().includes(f)));
   const shown = filtered.slice(0, st.limit);
   const baseCols = ['Prénom', 'Nom', 'Entreprise', 'Titre', 'Email', "Secteurs d'activité", 'Lieu'];
-  const cols = st.allCols ? st.colOrder : baseCols.filter(c => st.colOrder.includes(c));
+  const cols = st.allCols ? st.colOrder : baseCols.filter(c => st.colOrder.includes(c) && st.rows.some(x => String(x.raw[c] || '').trim()));
   const btn = 'padding:7px 14px;font-size:12px';
   const isErr = x => String(x.r.status || '').startsWith('error');
   const nErr = st.rows.filter(isErr).length, nOk = st.rows.length - nErr;
@@ -8056,11 +8105,12 @@ function renderCampaignDetail() {
     + '<div><button class="btn btn-ghost" style="' + btn + '" onclick="loadCampaigns()">← Campagnes</button>'
     + '<span style="font-size:18px;font-weight:800;margin-left:14px">' + escHtml(st.name) + '</span>'
     + '<span style="font-size:12px;color:var(--text3);margin-left:10px">' + nOk + ' document' + (nOk > 1 ? 's' : '')
+    + (st.rows.some(x => x.r.interested_at) ? ' · <b style="color:#16A34A">' + st.rows.filter(x => x.r.interested_at).length + ' intéressé(s)</b>' : '')
     + (nErr ? ' · <span style="color:#EF4444">' + nErr + ' en erreur (crédits remboursés)</span>' : '') + '</span></div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
     + (nErr ? '<button class="btn lpx-danger" style="' + btn + '" id="cd-retry-btn" onclick="retryCampaignErrors()">↻ Relancer les ' + nErr + ' erreur' + (nErr > 1 ? 's' : '') + '</button>' : '')
     + '<button class="btn btn-ghost" style="' + btn + '" onclick="downloadCampaignCsv(\'' + st.id + '\')">⬇ CSV</button>'
-    + '<button class="btn btn-primary" style="' + btn + '" id="cd-zip-btn" onclick="downloadAllPdfs()">⬇ Tous les PDF (zip)</button></div></div>'
+    + (st.rows.some(x => x.r.dropbox_url) ? '<button class="btn btn-primary" style="' + btn + '" id="cd-zip-btn" onclick="downloadAllPdfs()">⬇ Tous les PDF (zip)</button>' : '') + '</div></div>'
     + '<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">'
     + '<input class="form-input" style="margin:0;max-width:320px;font-size:13px" placeholder="Rechercher un contact, une entreprise..." value="' + escAttr(st.filter) + '" oninput="cdState.filter=this.value;cdState.limit=100;renderCampaignDetail();this.focus();this.setSelectionRange(this.value.length,this.value.length)">'
     + (st.rows.some(x => String(x.raw.A_relire || '').trim()) ? '<label style="font-size:12px;color:#92400E;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600"><input type="checkbox" ' + (st.onlyFlag ? 'checked' : '') + ' onchange="cdState.onlyFlag=this.checked;cdState.limit=100;renderCampaignDetail()"> Seulement à relire (' + st.rows.filter(x => String(x.raw.A_relire || '').trim()).length + ')</label>' : '')
@@ -8069,7 +8119,7 @@ function renderCampaignDetail() {
   html += '<div style="overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--bg2)"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>';
   const th = 'text-align:left;padding:10px 12px;font-size:11px;color:var(--text3);border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;background:var(--bg2)';
   cols.forEach(c => { html += '<th style="' + th + '">' + escHtml(c) + '</th>'; });
-  html += '<th style="' + th + '" title="Lecture confirmée du PDF : temps actif, pages vues, clic sur un lien">Lecture</th><th style="' + th + '">Document</th></tr></thead><tbody>';
+  html += '<th style="' + th + '" title="Lecture confirmée : temps actif, partie atteinte, clic sur un lien">Lecture</th><th style="' + th + '">Document</th></tr></thead><tbody>';
   shown.forEach((x, i) => {
     const r = x.r, idx = st.rows.indexOf(x);
     html += '<tr style="border-bottom:1px solid var(--border)">';
@@ -8078,11 +8128,12 @@ function renderCampaignDetail() {
       const full = v; if (v.length > 80) v = v.slice(0, 80) + '…';
       html += '<td style="padding:9px 12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escAttr(full) + '">' + escHtml(v) + '</td>';
     });
-    const hasPdf = !!r.dropbox_url;
+    const hasPdf = !!r.dropbox_url, hasDoc = hasPdf || r.has_page;
     html += '<td style="padding:9px 12px;white-space:nowrap">' + lpReadCell(r) + '</td>';
     html += '<td style="padding:9px 12px;white-space:nowrap">'
-      + (hasPdf ? '<a class="pdf-link" href="' + escAttr(r.dropbox_url) + '" target="_blank" rel="noopener">Voir</a>'
-        + ' <button class="btn btn-ghost" style="padding:3px 9px;font-size:11px;margin-left:4px" onclick="downloadOnePdf(' + idx + ')">⬇ PDF</button>'
+      + (hasDoc ? (r.has_page ? '<button class="btn btn-ghost" style="padding:3px 9px;font-size:11px" onclick="lpViewPage(cdState.id,\'' + escAttr(r.id) + '\')">Voir la page</button>'
+            : '<a class="pdf-link" href="' + escAttr(r.dropbox_url) + '" target="_blank" rel="noopener">Voir</a>')
+        + (hasPdf ? ' <button class="btn btn-ghost" style="padding:3px 9px;font-size:11px;margin-left:4px" onclick="downloadOnePdf(' + idx + ')">⬇ PDF</button>' : '')
         + (r.tracking_url ? ' <button class="btn btn-ghost" style="padding:3px 9px;font-size:11px" onclick="copyText(\'' + escAttr(r.tracking_url) + '\')">Copier le lien</button>' : '')
         : (isErr(x) ? '<span style="color:#EF4444;cursor:help" title="' + escAttr(String(r.status || '').replace(/^error:\s*/, '')) + '">Erreur</span>' : '<span style="color:var(--text3)">—</span>'))
       + (((r.mail1_corps || '').trim() || cdMsgs(r)) ? ' <button class="btn btn-ghost" style="padding:3px 9px;font-size:11px" onclick="cdShowMail(' + idx + ')">✉ ' + (cdMsgs(r) ? 'Messages' : 'Mail') + '</button>' : '')
@@ -8114,12 +8165,14 @@ async function retryCampaignErrors() {
 
 function lpFmtSecs(s) { s = s || 0; return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; }
 function lpReadCell(r) {
+  const hot = r.interested_at ? '<span class="lpx-tag" style="background:#16A34A;color:#fff" title="A cliqué sur « Ça m\u2019intéresse »">Intéressé</span> ' : '';
   if (r.human_views > 0) {
-    return '<span title="Lecture confirmée" style="color:#16A34A;font-weight:700">● ' + lpFmtSecs(r.read_seconds) + '</span>'
-      + ' <span style="color:var(--text3)">· page ' + (r.max_page || 1) + '</span>'
+    return hot + '<span title="Lecture confirmée" style="color:#16A34A;font-weight:700">● ' + lpFmtSecs(r.read_seconds) + '</span>'
+      + ' <span style="color:var(--text3)">· ' + (r.has_page ? 'bloc ' : 'page ') + (r.max_page || 1) + '</span>'
       + (r.cta_clicks > 0 ? ' <span class="lpx-tag" style="background:#DCFCE7;color:#166534">lien cliqué</span>' : '')
       + (r.human_views > 1 ? ' <span class="lpx-tag">' + r.human_views + ' visites</span>' : '');
   }
+  if (hot) return hot;
   if ((r.clicks || 0) > 0) return '<span style="color:var(--text3)" title="Le lien a été ouvert mais aucune lecture n\u2019a été confirmée (page fermée aussitôt ou robot)">ouvert, lecture non confirmée</span>';
   return '<span style="color:var(--text3)">—</span>';
 }
@@ -8885,8 +8938,19 @@ async function lpRenderReader(token) {
   document.body.appendChild(root);
   const box = root.querySelector('#lpr-pages');
   let info;
-  try { info = await (await fetch(API_URL + '/api/public/view/' + encodeURIComponent(token))).json(); if (!info.pdf_url) throw 0; }
+  try { info = await (await fetch(API_URL + '/api/public/view/' + encodeURIComponent(token))).json(); if (!info.pdf_url && !info.page) throw 0; }
   catch (e) { box.innerHTML = '<div style="text-align:center;padding:60px 10px"><h1 style="font-size:22px">Document introuvable</h1><p style="color:#64748B">Ce lien n’est plus valide.</p></div>'; return; }
+  if (info.page) {                                   // landing page personnalisée : elle remplace le lecteur de PDF
+    try {
+      if (!window.LPLanding) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = API_URL + '/v/_landing.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      root.innerHTML = ''; root.style.background = '#fff';
+      document.title = (info.page.to && info.page.to.company ? 'Préparé pour ' + info.page.to.company : 'Préparé pour vous');
+      window.LPLanding.render(root, { page: info.page, logo: info.logo, pdfUrl: info.pdf_url, token: token, api: API_URL, interested: info.interested });
+      return;
+    } catch (e) {
+      if (!info.pdf_url) { box.innerHTML = '<p style="text-align:center;padding:60px 10px">La page n’a pas pu être affichée. Rechargez-la dans un instant.</p>'; return; }
+    }
+  }
   root.querySelector('#lpr-open').href = info.pdf_url;
 
   const st = { sid: Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b => b.toString(16).padStart(2, '0')).join(''),
@@ -10395,21 +10459,104 @@ function setMsgPreset(p) {
 function validateGenOptions() {
   try { lpAgendaSync(false); } catch (e) {}
   const pdf   = document.getElementById('chk-pdf');
-  const mail  = document.getElementById('chk-mail');
+  const page  = document.getElementById('chk-page');
   const err   = document.getElementById('gen-opt-error');
   const btn   = document.querySelector('[onclick="startGeneration()"]');
-  const valid = lpMsgMode() ? lpMsgSteps().length > 0 : ((pdf && pdf.checked) || (mail && mail.checked));
+  try { lpPagePanel(); } catch (e) {}
+  const valid = lpMsgMode() ? lpMsgSteps().length > 0 : ((pdf && pdf.checked) || (page && page.checked));
   if (err) err.style.display = valid ? 'none' : 'block';
   if (btn) btn.disabled = !valid;
+}
+
+function lpPageOn() { const c = document.getElementById('chk-page'); return !lpMsgMode() && !!(c && c.checked); }
+function lpPageOptions() {
+  return { blocks: Array.prototype.map.call(document.querySelectorAll('#page-panel [data-b]:checked'), function (i) { return i.dataset.b; }),
+    proofs: (document.getElementById('page-proofs') || { value: '' }).value, interest: (document.getElementById('page-interest') || { checked: true }).checked };
+}
+function lpPageKey() { const s = document.getElementById('charte-selector'); return 'lp_page_opts_' + (s ? s.value : 'default'); }
+function lpPageSave() {
+  const o = lpPageOptions(), t = document.getElementById('page-proofs');
+  if (t) t.style.display = o.blocks.indexOf('preuves') >= 0 ? '' : 'none';
+  try { localStorage.setItem(lpPageKey(), JSON.stringify(o)); } catch (e) {}
+}
+function lpPageApply(o) {
+  o = o || {};
+  const b = Array.isArray(o.blocks) ? o.blocks : ['idees', 'offre', 'etapes'];
+  Array.prototype.forEach.call(document.querySelectorAll('#page-panel [data-b]'), function (i) { i.checked = b.indexOf(i.dataset.b) >= 0; });
+  const t = document.getElementById('page-proofs'); if (t) { t.value = o.proofs || ''; t.style.display = b.indexOf('preuves') >= 0 ? '' : 'none'; }
+  const n = document.getElementById('page-interest'); if (n) n.checked = o.interest !== false;
+  window.__lpPageKey = lpPageKey();
+}
+function lpPagePanel() {
+  const p = document.getElementById('page-panel'); if (!p) return;
+  p.style.display = lpPageOn() ? '' : 'none';
+  const pdfCard = document.getElementById('opt-pdf'), pdfBox = document.getElementById('chk-pdf');
+  if (pdfCard && pdfBox) pdfCard.style.borderColor = pdfBox.checked ? 'var(--border-active)' : 'var(--border)';
+  const card = document.getElementById('opt-page'); if (card) card.style.borderColor = lpPageOn() ? 'var(--border-active)' : '';
+  if (!lpPageOn()) return;
+  if (window.__lpPageKey !== lpPageKey()) {   // réglages mémorisés par charte
+    let o = null; try { o = JSON.parse(localStorage.getItem(lpPageKey()) || 'null'); } catch (e) {}
+    lpPageApply(o);
+  }
+  const h = document.getElementById('page-booking'), url = lpAgendaUrl();
+  if (h) h.innerHTML = url ? 'Bouton « Prendre rendez-vous » relié à : <b>' + escHtml(url) + '</b>'
+    : 'Aucun lien d\u2019agenda dans cette charte : ajoutez-le dans Mes chartes pour afficher « Prendre rendez-vous ».';
+}
+function lpLoadLanding() {
+  return new Promise(function (ok, ko) {
+    if (window.LPLanding) return ok();
+    const s = document.createElement('script'); s.src = API_URL + '/v/_landing.js'; s.onload = ok;
+    s.onerror = function () { s.remove(); ko(new Error('Affichage indisponible, réessayez dans un instant')); };
+    document.head.appendChild(s);
+  });
+}
+async function lpShowPage(data, title) {
+  await lpLoadLanding();
+  const o = document.createElement('div'); o.className = 'lpp-modal';
+  o.innerHTML = '<div class="lpp-win"><div class="lpp-head"><b></b><div class="lpp-tabs"><button type="button" data-w="390" class="on">Téléphone</button><button type="button" data-w="960">Ordinateur</button></div>'
+    + '<button type="button" class="lpp-x" aria-label="Fermer">×</button></div><div class="lpp-stage"><div class="lpp-frame" style="max-width:390px"></div></div></div>';
+  o.querySelector('b').textContent = title;
+  const close = function () { o.remove(); document.removeEventListener('keydown', esc); };
+  const esc = function (e) { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc);
+  o.addEventListener('click', function (e) { if (e.target === o) close(); });
+  o.querySelector('.lpp-x').onclick = close;
+  const frame = o.querySelector('.lpp-frame');
+  o.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () {
+    o.querySelectorAll('[data-w]').forEach(function (x) { x.classList.toggle('on', x === b); }); frame.style.maxWidth = b.dataset.w + 'px'; }; });
+  document.body.appendChild(o);
+  window.LPLanding.render(frame, { page: data.page, logo: data.logo, pdfUrl: data.pdf_url || '', preview: true });
+}
+async function lpViewPage(campaignId, resultId) {
+  try {
+    const d = await apiCall('GET', '/api/campaigns/' + campaignId + '/page/' + resultId, null, true);
+    await lpShowPage(d, 'Page de ' + ((d.page.to && (d.page.to.first + ' ' + d.page.to.company)) || 'ce contact'));
+  } catch (e) { showToast('Page indisponible : ' + e.message, '#EF4444'); }
+}
+async function lpPreviewPage() {
+  const btn = document.getElementById('page-preview-btn');
+  if (!selectedCsvFile) { showToast('Importez d\u2019abord votre fichier CSV', '#F59E0B'); return; }
+  btn.disabled = true; btn.textContent = 'Préparation de l\u2019aperçu (environ 30 s)…';
+  try {
+    const fd = new FormData();
+    let file = selectedCsvFile; try { file = await lpMappedFile(1); } catch (e) {}
+    fd.append('file', file); fd.append('page_options', JSON.stringify(lpPageOptions()));
+    const sel = document.getElementById('charte-selector');
+    if (sel && sel.value && sel.value !== 'default') fd.append('charte_id', sel.value);
+    const r = await fetch(API_URL + '/api/campaigns/preview-page', { method: 'POST', headers: { 'Authorization': 'Bearer ' + authToken }, body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Aperçu impossible');
+    await lpShowPage(d, 'Aperçu pour ' + [d.contact, d.company].filter(Boolean).join(', '));
+  } catch (e) { showToast(e.message, '#EF4444'); }
+  btn.disabled = false; btn.textContent = 'Voir un aperçu gratuit';
 }
 
 function lpRenderEstimate(n) {
   const box = document.getElementById('prev-estimate'); if (!box) return;
   window.__lpTotal = n;
   const doPdf = !document.getElementById('chk-pdf') || document.getElementById('chk-pdf').checked;
-  const doMail = document.getElementById('chk-mail') && document.getElementById('chk-mail').checked;
   const msgM = lpMsgMode(), need = lpCredits(n);
-  const mins = Math.max(1, Math.round((45 + n * (msgM ? 0.9 : (doPdf ? 1.8 : 0.9))) / 60));
+  const mins = Math.max(1, Math.round((45 + n * (msgM ? 0.9 : (doPdf ? 1.8 : 0) + (lpPageOn() ? 1.2 : 0))) / 60));
   const dur = mins >= 60 ? (Math.floor(mins / 60) + ' h ' + String(mins % 60).padStart(2, '0')) : (mins + ' min');
   const left = (typeof freeCredits !== 'undefined') ? freeCredits : null;
   const short = left !== null && need > left;
@@ -10517,10 +10664,11 @@ function showPreviewBeforeGen(csvText, filename) {
 function validateGenOptions() {
   if (window.__lpTotal) { try { lpRenderEstimate(window.__lpTotal); } catch (e) {} }
   var pdf  = document.getElementById('chk-pdf');
-  var mail = document.getElementById('chk-mail');
+  var page = document.getElementById('chk-page');
   var err  = document.getElementById('gen-opt-error');
   var btn  = document.querySelector('[onclick="startGeneration()"]');
-  var valid = lpMsgMode() ? lpMsgSteps().length > 0 : ((pdf && pdf.checked) || (mail && mail.checked));
+  try { lpPagePanel(); } catch (e) {}
+  var valid = lpMsgMode() ? lpMsgSteps().length > 0 : ((pdf && pdf.checked) || (page && page.checked));
   if (err) err.style.display = valid ? 'none' : 'block';
   if (btn) btn.disabled = !valid;
 }
@@ -10602,7 +10750,7 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
 var M=[
 '<div class="mk"><div class="h">Import du fichier<span>247 contacts</span></div><div class="r"><b>prospects_mars.csv</b><span class="ok">Chargé</span></div><div class="r"><b>Prénom</b><em>→ first_name</em><span class="ok">✓</span></div><div class="r"><b>Poste</b><em>→ job_title</em><span class="ok">✓</span></div><div class="r"><b>Entreprise</b><em>→ company</em><span class="ok">✓</span></div><div class="chips"><i>Séparateur détecté</i><i>UTF-8</i></div></div>',
 '<div class="mk"><div class="h">Ma charte<span>Agence Nova</span></div><div class="sw"><u style="background:#2B50FF"></u><u style="background:#0A0B0D"></u><u style="background:#FFE14D"></u><u style="background:#EAF0FF"></u></div><div class="lg">Logo de l\u2019agence</div><div class="lg">Ton : direct et chaleureux</div><div class="chips"><i>Logo prospect auto</i><i>Signature</i></div></div>',
-'<div class="mk"><div class="h">Fichier enrichi<span>2 colonnes ajoutées</span></div><div class="tbl"><div class="th">email</div><div class="th hl">pdf_url</div><div class="th hl">mail1_corps</div><div>marie@…</div><div class="hl"><code>/v/a8f3k2…</code></div><div class="hl">Bonjour Marie…</div><div>thomas@…</div><div class="hl"><code>/v/c91xq7…</code></div><div class="hl">Bonjour Thomas…</div><div>julie@…</div><div class="hl"><code>/v/f20mb4…</code></div><div class="hl">Bonjour Julie…</div></div></div>',
+'<div class="mk"><div class="h">Fichier enrichi<span>1 colonne ajoutée</span></div><div class="tbl"><div class="th">email</div><div class="th hl">pdf_url</div><div class="th">entreprise</div><div>marie@…</div><div class="hl"><code>/v/a8f3k2…</code></div><div>Atelier M</div><div>thomas@…</div><div class="hl"><code>/v/c91xq7…</code></div><div>Delta</div><div>julie@…</div><div class="hl"><code>/v/f20mb4…</code></div><div>Nova</div></div></div>',
 '<div class="mk"><div class="h">Lecture des documents<span>derniers contacts</span></div><div class="r"><span class="dot"></span><b>Marie D.</b><em>1 min 35 s · p.2</em><span class="tg">lien cliqué</span></div><div class="r"><span class="dot"></span><b>Julie M.</b><em>48 s · p.1</em></div><div class="r"><span class="dot g"></span><b>Thomas R.</b><em>ouvert, non lu</em></div><div class="chips"><i>Robots écartés : 12</i></div></div>'];
 function init(){
 document.querySelectorAll('.lp-step-visual').forEach(function(v,i){if(M[i]&&!v.querySelector('.mk'))v.insertAdjacentHTML('beforeend',M[i])});

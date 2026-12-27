@@ -4082,3 +4082,24 @@ html[data-theme="dark"] .auth-tab.active{background:var(--bg4)!important;color:#
   table.pgcmp{font-size:12px}
   table.pgcmp th,table.pgcmp td{padding:8px 5px!important;letter-spacing:0!important;overflow-wrap:anywhere}
 }
+
+/* ── Landing page : réglages et aperçu ── */
+.lpp-panel{border:1px solid var(--border);border-radius:12px;padding:16px;margin:-4px 0 14px;font-size:13px;line-height:1.5}
+.lpp-hint{color:var(--text3);font-size:12px;margin-top:4px}
+.lpp-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:12px 0}
+.lpp-blocks label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer}
+.lpp-blocks i{display:block;font-style:normal;font-size:12px;color:var(--text3)}
+.lpp-panel textarea{margin:0 0 10px;font-size:13px}
+.lpp-check{display:flex;gap:9px;align-items:center;cursor:pointer}
+.lpp-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.lpp-modal{position:fixed;inset:0;z-index:10001;background:rgba(10,11,13,.65);display:flex;align-items:center;justify-content:center;padding:16px}
+.lpp-win{background:var(--bg2);border-radius:14px;width:min(1020px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden}
+.lpp-head{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.lpp-head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpp-tabs button{border:1px solid var(--border);background:none;color:var(--text2);padding:5px 12px;font-size:12px;cursor:pointer}
+.lpp-tabs button:first-child{border-radius:8px 0 0 8px}.lpp-tabs button:last-child{border-radius:0 8px 8px 0}
+.lpp-tabs button.on{background:var(--text1);color:var(--bg2)}
+.lpp-x{border:0;background:none;font-size:24px;line-height:1;color:var(--text2);cursor:pointer;padding:0 6px}
+.lpp-stage{flex:1;min-height:0;background:#E5E7EB;padding:14px;display:flex;justify-content:center}
+.lpp-frame{width:100%;height:100%;overflow:auto;background:#fff;border-radius:14px}
+@media (max-width:760px){.lpp-modal{padding:0}.lpp-win{height:100%;border-radius:0}.lpp-tabs{display:none}.lpp-stage{padding:0}.lpp-frame{border-radius:0}}
